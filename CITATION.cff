@@ -20,7 +20,7 @@ abstract: >-
   Code, derived data and paper on the roughness of cross-sectional dispersion, its link to the spectral
   dimension of a residual correlation graph, and a corrected test of whether that link helps forecast
   dispersion risk in U.S. and European sectors.
-doi: "10.6084/m9.figshare.35468995"
+# reserved, not active yet: doi: "10.6084/m9.figshare.35468995"
 preferred-citation:
   type: article
   status: preprint
@@ -30,5 +30,5 @@ preferred-citation:
       family-names: "Singh"
       orcid: "https://orcid.org/0009-0004-4755-6169"
   year: 2026
-  journal: "Figshare preprint"
-  doi: "10.6084/m9.figshare.35468992"
+  url: "https://github.com/tanish88f/geometric-roughness"
+  # reserved, not active yet: doi: "10.6084/m9.figshare.35468992"
