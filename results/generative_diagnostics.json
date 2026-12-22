@@ -1,0 +1,18 @@
+{
+  "n_windows": 132,
+  "n_sectors": 11,
+  "beta_hat_median": 0.11473738692073661,
+  "beta_hat_iqr": [
+    -0.24044008596417904,
+    0.3813750610048385
+  ],
+  "AR_OU_fit_r2_median": 0.07408317352148616,
+  "gamma_hat_median": 0.020309095264168055,
+  "gamma_hat_iqr": [
+    -0.2761419108484736,
+    0.3670603729525507
+  ],
+  "gamma_fit_r2_median": 0.061310548490962166,
+  "crossmode_dep_lowfreq_median": 0.8611111111111112,
+  "crossmode_dep_highfreq_median": 0.8908730158730158
+}

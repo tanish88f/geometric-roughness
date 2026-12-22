@@ -1,0 +1,20 @@
+{
+  "n_fold_sectors": 863,
+  "across_construction": {
+    "median_kendall_tau_absZ": 0.14330036321793346,
+    "min_kendall_tau_absZ": -0.04077128024239622,
+    "median_spearman_absZ": 0.20546883611639105,
+    "median_kendall_tau_signedZ": 0.3716625487628814,
+    "median_top_decile_overlap_jaccard": 0.18620689655172415,
+    "min_top_decile_overlap_jaccard": 0.10256410256410256
+  },
+  "finite_size_correction": {
+    "spearman_absZ": 0.1714533750829331,
+    "kendall_tau_absZ": 0.11580226533997576,
+    "top_decile_overlap": 0.18620689655172415
+  },
+  "studentization": {
+    "spearman_rawresid_vs_studentized": 0.9514586595020816,
+    "top_decile_overlap": 0.5087719298245614
+  }
+}

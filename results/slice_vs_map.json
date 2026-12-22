@@ -1,0 +1,8 @@
+{
+  "n_folds": 4,
+  "mae_specific_map": 0.09026615903973594,
+  "mae_canonical_slice": 0.023650875407268804,
+  "specific_better_frac": 0.0,
+  "beta_map_median": -4.417386347934676,
+  "gamma_map_median": -2.072829467594085
+}

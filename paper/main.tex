@@ -1,0 +1,1521 @@
+%=====================================================================
+%  Covariance-Indistinguishable Factor Misspecification and a
+%  Roughness-Based Diagnostic.
+%  Self-contained; compiles with: latexmk -pdf main.tex
+%=====================================================================
+\documentclass[11pt]{article}
+\usepackage{cmap}                 % write ToUnicode CMaps so ligatures (fi, fl) extract/copy correctly
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}              % Latin Modern: proper Unicode mapping, fixes "misspecification"->"misspecication"
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{bm}
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{placeins}
+\usepackage{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\onehalfspacing
+\setlength{\parindent}{1.5em}
+\captionsetup{font=small,labelfont=bf,skip=6pt}
+\input{glyphtounicode}\pdfgentounicode=1   % belt-and-braces: generate ToUnicode for all glyphs (accessibility/extraction)
+
+\newcommand{\reals}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Tr}{\operatorname{tr}}
+\newcommand{\Sig}{\Sigma}
+\newcommand{\Pgeo}{P_{\Sig}}
+\newcommand{\Qgeo}{Q_{\Sig}}
+\newcommand{\Zc}{Z_{\mathrm{cons}}}
+\DeclareMathOperator{\col}{col}
+\DeclareMathOperator{\rank}{rank}
+\DeclareMathOperator{\row}{row}
+\DeclareMathOperator{\Oorth}{O}
+
+\title{\bf Covariance-Indistinguishable Factor Misspecification\\
+and a Roughness-Based Diagnostic}
+\author{Tanish Singh\\ \normalsize Iowa State University\\ \normalsize\texttt{tanish48@proton.me}}
+\date{Version 3.1, December 2026}
+
+\pdfsuppressptexinfo=-1 % keep local file paths out of the PDF
+\begin{document}
+\maketitle
+
+%=====================================================================
+\begin{abstract}
+\noindent
+Diagnostics for factor-model residuals are almost always built on the contemporaneous covariance
+matrix. There exist distinct latent residual dynamics with \emph{identical} contemporaneous covariance
+(hence identical PCA and eigenvalue structure) but different \emph{dispersion roughness}, so no diagnostic
+that sees only that matrix can detect the difference, however much data it has
+(Theorem~\ref{thm:impossible}). Lagged autocovariances do carry the difference, and roughness is one
+summary of them. A covariant geometry residual together with the roughness of
+cross-sectional dispersion supplies the missing dynamic coordinate and identifies it in closed form
+(Theorem~\ref{thm:ident}). The associated statistic is valid only inside an explicit roughness
+window; outside the window the test \emph{abstains} rather than misfires (Theorem~\ref{thm:law},
+Corollary~\ref{cor:size}). We are candid about finite-sample inference: the studentized statistic is
+not Gaussian-calibrated at realistic sample sizes (empirical size $0.62$ at the nominal $5\%$ level),
+so we treat it as an \emph{ordinal} flag and base every empirical claim on scale-free rank, paired,
+cluster, and block-bootstrap inference. On U.S.\ equity sectors the geometry coordinate delivers a
+\emph{modest but specific} improvement in next-window dispersion-risk forecasting (a $5.4\%$ lower MAE
+on the theory-designated primary target; one-sided cluster-by-fold $p=0.026$, two-way-cluster
+$p=0.086$),
+localized to the
+two dispersion targets the theory names and absent on five unrelated targets. The headline evidence is
+single-market and dependence-sensitive (significant under fold clustering, only suggestive under two-way
+clustering); two frozen out-of-sample replications reproduce the specificity pattern---mixed on a fresh
+U.S.\ cross-section, corroborating on European sectors---with a magnitude that depends on the cross-section.
+One synthetic check fails: the estimated dimension moves against roughness when the true dimension is
+fixed, so the forecasting gain should not be read as confirming the geometric law. The object is \emph{not} an alpha signal and no trading performance is claimed.
+
+\medskip
+\noindent\textbf{Keywords:} factor models; misspecification testing; invariant statistics; spectral
+dimension; rough dispersion; cluster-robust inference; model risk; reproducibility.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}\label{sec:intro}
+
+\paragraph{Problem.} A factor model is judged by its residuals, and residuals are judged, in practice,
+through contemporaneous second moments: the residual covariance, its eigenvalue spectrum, the number of
+principal components it still hides. We show that this toolkit is \emph{incomplete in principle}.
+
+\paragraph{Impossibility.} There is a one-parameter family of latent residual dynamics whose
+covariance operators are \emph{bit-for-bit identical} but whose cross-sectional dispersion has
+different roughness (Hurst exponent), the cross-sectional analogue of the ``rough volatility'' regime
+\citep{gjr2018}. Any diagnostic that is a function of the contemporaneous covariance---PCA,
+factor counts \citep{baing2002}, eigenvalue tests, residual-diagonality tests---takes the same value on every member of
+the family and therefore cannot detect the misspecification that separates them
+(Theorem~\ref{thm:impossible}). The blind spot is not a matter of power. It is a statement about the
+contemporaneous covariance matrix only: the members of the family differ in how fast each mode forgets, so
+their lagged autocovariances differ (Remark~\ref{rem:lagged}).
+
+\paragraph{Solution.} The missing coordinate is dynamic, not distributional. Working in the covariance
+metric we define a \emph{covariant geometry residual} (Theorem~\ref{thm:resid}) and pair it with the
+roughness of cross-sectional dispersion. A generative modal model links that roughness to the spectral
+dimension of the residual correlation graph through an exact law valid on a known window
+(Theorem~\ref{thm:law}); inverting the law identifies the latent dynamics in closed form
+(Theorem~\ref{thm:ident}). Roughness is exactly the coordinate covariance cannot see.
+
+\paragraph{Evidence.} The point is conceptual, but the coordinate is active in data. On U.S.\ equity
+sectors, adding the geometry block to a factor/PCA/eigenvector baseline lowers next-window
+dispersion-volatility error by $5.4\%$, an effect that is \emph{specific}---present on exactly the two
+dispersion targets the theory concerns and neutral-to-negative on five unrelated ones---and that we
+report under conservative, scale-free inference. Two frozen out-of-sample replications
+(\S\ref{sec:replication}) reproduce the specificity pattern---on a fresh U.S.\ cross-section, where the
+primary magnitude attenuates and loses significance, and on European sectors, where it corroborates with a
+larger, statistically significant effect. It is a model-risk diagnostic, not a trading
+signal.
+
+\paragraph{What this paper is careful about.} Two honesty constraints shape the presentation. First,
+the proven content (Theorems~\ref{thm:resid}--\ref{thm:inc}) is separated throughout from the
+empirical estimates, which come from one market and period (the headline panel;
+\S\ref{sec:replication} adds two out-of-sample replications). Second, the studentized statistic is
+\emph{not} well calibrated as a Gaussian test in finite samples (\S\ref{sec:infer}); we therefore
+demote it to an ordinal flag and carry all inference on scale-free statistics. Neither constraint
+weakens the contribution, which is the impossibility theorem and the coordinate that resolves it.
+
+\paragraph{The argument as a dependency chain.} Table~\ref{tab:hierarchy} states the logical spine.
+\emph{The central theoretical contribution is Theorem~\ref{thm:impossible} (impossibility), with
+Theorem~\ref{thm:ident} supplying the constructive recovery map.} Everything else is scaffolding that
+makes those two statements usable: Theorem~\ref{thm:resid} fixes the right residual,
+Theorem~\ref{thm:law} supplies the null and its domain of validity, Theorem~\ref{thm:rv} removes the
+exact-power-law objection, Proposition~\ref{prop:null} and \S\ref{sec:infer} govern inference, and
+Theorem~\ref{thm:inc} explains the incremental predictive value.
+
+\begin{table}[!htbp]\centering
+\caption{Logical hierarchy of results. The central contribution is Theorem~\ref{thm:impossible};
+Theorem~\ref{thm:ident} is its constructive converse.}
+\label{tab:hierarchy}
+\begin{tabular}{p{2.5cm} l p{6.6cm}}
+\toprule
+Layer & Result & Role \\
+\midrule
+Geometry        & Theorem~\ref{thm:resid}  & Defines the canonical invariant residual; the least-squares residual is dominated. \\
+Generative null & Theorem~\ref{thm:law}    & Links dispersion roughness to spectral dimension; gives the validity window. \\
+Estimator       & Theorem~\ref{thm:rv}     & Exponent survives regular variation; removes the exact-power-law objection. \\
+\textbf{Identification} & \textbf{Theorem~\ref{thm:ident}} & Roughness identifies $(\beta,\gamma,d_s)$ in closed form. \\
+\textbf{Impossibility}  & \textbf{Theorem~\ref{thm:impossible}} & \textbf{Covariance methods cannot recover the missing coordinate (central).} \\
+Inference       & Proposition~\ref{prop:null}, \S\ref{sec:infer} & Asymptotic null; honest finite-sample calibration. \\
+Predictive use  & Theorem~\ref{thm:inc}    & Incremental value when added to a baseline. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Canonical residual geometry}\label{sec:geom}
+
+Let $y\in\reals^{n}$ be de-meaned returns over $n$ assets, $y=Bf+\varepsilon$, with
+$\E[\varepsilon]=0$, $\Cov(\varepsilon)=\Sig\succ0$, loadings $B\in\reals^{n\times p}$ of full column
+rank, and $f$ an unknown nuisance. The relevant geometry is the covariance metric
+$\langle x,z\rangle_{\Sig}=x^{\top}\Sig^{-1}z$, in which idiosyncratic risk is isometric. Let
+$\Pgeo=B(B^{\top}\Sig^{-1}B)^{-1}B^{\top}\Sig^{-1}$ be the $\Sig$-orthogonal projection onto
+$\col(B)$ and $\Qgeo=I-\Pgeo$.
+
+\begin{definition}[Geometry residual]\label{def:resid}
+The geometry residual is $\widetilde{\varepsilon}=\Sig^{-1/2}\Qgeo\,y$, the whitened projection of
+returns onto the $\Sig$-orthogonal complement of the factor subspace.
+\end{definition}
+
+\begin{theorem}[Canonical invariant residual]\label{thm:resid}
+Under the factor-shift group $\mathcal G=\{y\mapsto y+Bc\}$, among all linear maps
+$L\in\reals^{(n-p)\times n}$ with $LB=0$ and $L\Sig L^{\top}=I$, the residual $Ly$ is unique up to an
+orthogonal transformation $\Oorth(n-p)$ and is a maximal invariant \citep{lr2005}, so any invariant
+diagnostic is a function of $\widetilde\varepsilon$. Its unwhitened form $\Qgeo y$ is the best linear
+invariant predictor of $\varepsilon$: every other linear invariant residual, in particular the ordinary
+least-squares residual, has a mean-square error matrix that is larger by a positive-semidefinite term. The
+two residuals coincide exactly when $\Sig\,\col(B)=\col(B)$.
+\end{theorem}
+
+\noindent Because $\widetilde\varepsilon$ is unique only up to rotation, no individual coordinate is
+meaningful; the statistics we use are rotation invariant (the dispersion process
+$D(t)=\tfrac1N\sum_kY_k(t)^2$ and the residual-operator spectrum). Proof in
+Appendix~\ref{app:resid}.
+
+%=====================================================================
+\section{Roughness law and the validity window}\label{sec:law}
+
+We posit a generative null in which dispersion is driven by independent modal Ornstein--Uhlenbeck
+fields on the residual correlation graph: mode $k$ with graph-Laplacian eigenvalue $\lambda_k$ has
+mean-reversion $\lambda_k^{\beta}$ and innovation scale $\lambda_k^{\gamma}$. Write $d_s$ for the
+spectral dimension (the infrared exponent of the Laplacian density of states) and $H$ for the Hurst
+roughness of $D(t)$. \emph{Sign convention (used globally).} The stationary modal variance is
+$\Var(Y_k)\propto\lambda_k^{\,2\gamma-\beta}$, so the stationary covariance operator is
+$\Sig\propto\sum_k\lambda_k^{\,s}\,u_ku_k^{\top}$ with \textbf{covariance-shape exponent
+$s:=2\gamma-\beta$}; this single convention fixes the sign of every $s$, $\lambda^{s}$, and
+$\beta,\gamma$ expression below. Covariance methods observe the cross-section only through $s$.
+
+\begin{theorem}[Roughness--dimension law with validity window]\label{thm:law}
+Under the modal model, in stationarity, let the graph grow so that its spectrum approaches a density of
+states $\rho(\lambda)\propto\lambda^{d_s/2-1}$ at the origin, and then let the lag $\tau$ grow. The
+increments of $D$ satisfy $\Var(D(t+\tau)-D(t))\sim C\,\tau^{2H}$ with
+\begin{equation}
+H \;=\; 1-\frac{d_s+8\gamma}{4\beta},
+\label{eq:H}
+\end{equation}
+provided $0<H<\tfrac12$. If the right side of \eqref{eq:H} is at least $\tfrac12$, the observed exponent is
+$\tfrac12$ (with a logarithm at equality); if it is negative, the exponent is $0$. On a finite graph the law
+describes the intermediate lags $\Lambda^{-\beta}\ll\tau\ll\lambda_2^{-\beta}$, where $\Lambda$ is the
+largest and $\lambda_2$ the smallest nonzero eigenvalue. At shorter lags the local exponent is $\tfrac12$,
+and at longer lags it is $0$.
+\end{theorem}
+
+\begin{corollary}[Validity-window abstention]\label{cor:size}
+This corollary concerns \emph{domain validity}, not finite-sample statistical size (the latter is
+treated, and found wanting, in \S\ref{sec:infer}). The scaling law \eqref{eq:H} holds only on
+$0<H<\tfrac12$; restricting the diagnostic to fold--sectors whose estimated $(\hat d_s,\hat\beta,
+\hat\gamma)$ place them inside this window ensures the statistic is only ever read where the generative
+null is well posed. Where the estimated regime falls outside the window---or where the spectral-dimension
+estimators disagree (\S\ref{sec:results})---the diagnostic \emph{abstains} rather than returning a
+value the model cannot support. In the equity panel every retained fold--sector lies inside the window,
+so no abstention is triggered; the rule is a guard against applying the law out of domain, not a
+calibration of the test's rejection rate.
+\end{corollary}
+
+\noindent In this law ``roughness'' is therefore a scaling exponent over a range of lags, as it is measured in
+practice, and not a statement about the limit $\tau\downarrow0$: a finite sum of Ornstein--Uhlenbeck modes is
+always diffusive at the shortest lags. The exact structure function of a ring of $10^6$ nodes shows the three
+regimes (Figure~\ref{fig:exactlaw}). At $(\beta,\gamma)=(1.4,0.3)$ the predicted exponent is $0.393$, and the exact local
+exponent is $0.496$ at $\tau=10^{-2}$ and between $0.391$ and $0.392$ for $\tau$ from $10^2$ to $10^4$.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.98\textwidth]{figures/exact_law.pdf}
+\caption{Local exponent $\tfrac12\,d\log\Var(\Delta_\tau D)/d\log\tau$ computed from the exact sum
+\eqref{eq:diag-sum}, with no simulation. Left: rings of three sizes at $(\beta,\gamma)=(1.4,0.3)$; the
+plateau at the predicted value widens with the graph. Right: a ring of $10^6$ nodes inside and outside the
+window. Above the window the exponent stays near $\tfrac12$; below it the exponent falls to $0$. Source:
+\texttt{analysis/exact\_law.py}.}
+\label{fig:exactlaw}
+\end{figure}
+
+\noindent The $8\gamma$ coefficient (not $2\gamma$) arises from squaring the modal variance in forming
+$D$; the constant is recovered numerically to within sampling error (Appendix~\ref{app:diag}).
+Figure~\ref{fig:window} reports finite-sample simulations on lattices of known $d_s$: inside the
+window the measured $H$ tracks the predicted value (regression slope $0.72$, mean
+$|\text{error}|=0.075$ across $d_s\in\{1,2\}$). A slope below one is what the two crossovers of a small graph produce, since a fitted band mixes the
+plateau with lags where the local exponent is lower. The result is a finite-sample consistency check, not a
+claim of exact fit, and out-of-window configurations depart systematically.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.62\textwidth]{figures/fig1_validity_window.png}
+\caption{Finite-sample support for Theorem~\ref{thm:law} on graphs of known spectral dimension
+(periodic ring, $d_s=1$; $2$D torus, $d_s=2$; $H$ averaged over three modal-field realizations per
+configuration). Measured $H$ (variogram of the simulated dispersion process) against the predicted
+$1-(d_s+8\gamma)/(4\beta)$. Filled markers (inside the validity window) scatter about the identity
+within simulation error---an empirical \emph{consistency} check, not an exact fit (in-window slope
+$0.72$, mean $|\text{error}|=0.075$). Hollow markers (out-of-window) depart systematically, the behaviour
+that motivates the domain-validity abstention of
+Corollary~\ref{cor:size}.}
+\label{fig:window}
+\end{figure}
+
+\begin{theorem}[Exponent invariance under regular variation]\label{thm:rv}
+If the Laplacian density of states and the modal scalings are regularly varying at $0$ (not exact
+power laws), the roughness exponent in \eqref{eq:H} is unchanged; only slowly-varying prefactors are
+affected. If in addition a \emph{second-order} (de Haan) condition holds---with second-order parameter
+$\varrho\le0$ and auxiliary function $A(t)\to0$---then the bias of the log--log exponent estimator is a
+second-order remainder of order $A(t)$ at the lag (or diffusion time) $t$ where the slope is read; no universal $N^{-1/2}$
+rate is claimed, the rate being governed by $\varrho$.
+\end{theorem}
+
+\noindent This removes the most obvious referee objection---that real Laplacian spectra are not exact
+power laws---without weakening \eqref{eq:H}. Proof in Appendix~\ref{app:rv}.
+
+%=====================================================================
+\section{Covariance-indistinguishability: the central results}\label{sec:impossible}
+
+This section is the conceptual core. We first show roughness \emph{identifies} the latent dynamics,
+then that covariance methods \emph{cannot}.
+
+\begin{theorem}[Identification through the roughness coordinate]\label{thm:ident}
+Under the modal model on a graph of spectral dimension $d_s$, the observable triple
+$(\hat d_s,\hat s,\hat H)$---spectral dimension, stationary-variance slope $s=2\gamma-\beta$, and
+dispersion roughness $H$---determines $(\beta,\gamma,d_s)$ uniquely through the closed-form inverse of
+\eqref{eq:H} together with $s=2\gamma-\beta$. The map is exact in population.
+\end{theorem}
+
+\begin{theorem}[Covariance-indistinguishable dynamics]\label{thm:impossible}
+There is a one-parameter family of modal dynamics, indexed by $\theta$ along $2\gamma-\beta=\text{const}$,
+whose stationary contemporaneous covariance operators are identical for all $\theta$---hence identical eigenvalue
+spectra, PCA loadings, factor counts, and residual-covariance tests---while the dispersion roughness
+$H(\theta)$ varies over a non-degenerate interval. Consequently no functional of the contemporaneous covariance can
+separate the members of the family, whereas $H$ separates them. Factor diagnostics built on that matrix are
+therefore blind to the split between latent mean reversion and innovation colouring.
+\end{theorem}
+
+\begin{remark}[What the theorem does not say]\label{rem:lagged}
+The members of the family are not indistinguishable from their second-order dynamics. Mode $k$ has lag-$\tau$
+autocorrelation $e^{-\lambda_k^{\beta}\tau}$, so with the graph known, one lagged covariance matrix identifies
+$\beta$, and $s$ then gives $\gamma$. The roughness of $D$ is itself a function of the modal autocovariances,
+by \eqref{eq:diag-sum}. Its practical interest is that it is one number, needs no estimate of the
+individual modes, and is rotation invariant. A vector autoregression fitted to the residuals sees the same
+difference when the panel is long enough to estimate it.
+\end{remark}
+
+\noindent \emph{The two theorems are converses}: along the indistinguishability locus the covariance is
+constant (Theorem~\ref{thm:impossible}) while $(s,H,d_s)$ still pin the dynamics
+(Theorem~\ref{thm:ident}), so roughness is precisely the coordinate the covariance discards. We
+construct the family explicitly on a ring of $N=256$ nodes (Appendix~\ref{app:impossible}); along the
+locus the covariance spectrum is analytically invariant while the dispersion roughness takes four
+distinct in-window values $H\in\{0.23,0.18,0.15,0.13\}$ (Figure~\ref{fig:ident}). Inverting the map on lattices of known $d_s$ recovers the mean-reversion
+exponent $\beta$ to mean absolute error $0.122$ ($n=37$ configurations, $\beta\in[0.85,1.49]$;
+Figure~\ref{fig:identrec})---exact in population, with the residual error reflecting heat-trace and
+variogram noise at finite sample.
+
+\begin{proposition}[Operator-functional indistinguishability]\label{prop:genimposs}
+The blind spot is not special to the modal Ornstein--Uhlenbeck model. Suppose only that the stationary
+covariance is an operator function of the residual graph Laplacian that enters the dynamics
+$(\beta,\gamma)$ \emph{solely through the shape exponent} $s=2\gamma-\beta$, i.e.\
+$\Sig_X=f_s(\mathcal L)$ for some measurable $f$ (the modal model is the special case
+$f_s(\mathcal L)=\tfrac{\sigma^2}{2}\mathcal L^{\,s}$). Then along any level set
+$\{(\beta,\gamma):2\gamma-\beta=s_0\}$ the operator $\Sig_X$ is constant, so every covariance functional
+$\mathcal C(\Sig_X)$---spectrum, eigenvectors, PCA loadings, factor counts, RMT-cleaned spectra---is
+constant across the family (an operator-level, population statement). If in addition the dispersion
+roughness depends on $(\beta,\gamma)$
+\emph{separately} (not only through $s$), it separates the family. Covariance-indistinguishability is
+therefore a structural property of any dynamics whose second moments factor through a single shape
+exponent, of which the OU model is one instance.
+\end{proposition}
+
+\noindent\emph{Proof.} Steps (iii) and (v) of Appendix~\ref{app:impossible} use only that $\Sig_X$ is a
+function of $s$, never the explicit form $\mathcal L^{s}$: with $\Sig_X=f_{s_0}(\mathcal L)$ fixed along
+the level set, every $\mathcal C(\Sig_X)$ is constant, which is the (population) impossibility. Step~(iv),
+the large-sample consistency argument, is stated for the modal OU dynamics; in the general case it must be
+supplied separately under analogous stationarity/mixing/moment conditions, but it is not needed for the
+population statement asserted here. Whenever the roughness depends on $(\beta,\gamma)$ \emph{separately}---
+i.e.\ $\partial H/\partial\theta\neq0$ along the level set, which holds for the modal model by
+\eqref{eq:dH}---$H$ is injective along the locus and separates the members; for a general $f_s(\mathcal L)$
+this separation must be checked on the dynamics at hand, with \eqref{eq:dH} establishing it for the modal
+instance only. $\blacksquare$
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.94\textwidth]{figures/fig2_covariance_invariance.png}\\[6pt]
+\includegraphics[width=0.50\textwidth]{figures/identification_recovery.png}
+\caption{The impossibility, made visual (Theorem~\ref{thm:impossible}), and its constructive converse
+(Theorem~\ref{thm:ident}). \emph{Top left:} as the family parameter $\theta$ is swept along the locus
+$s=2\gamma-\beta=\text{const}$ (four members shown, ring $N=256$), the entire stationary covariance
+spectrum is \emph{exactly superimposed}---every eigenvalue is identical across the family, so any
+covariance/PCA/eigenvalue functional returns one and the same value. \emph{Top right:} yet the
+dispersion roughness $H(\theta)$ takes four distinct values ($0.23,0.18,0.15,0.13$); a method
+that sees only the contemporaneous covariance cannot tell these dynamics apart, while roughness separates them.
+\emph{Bottom:} inverting the closed-form map \eqref{eq:identmap} recovers the mean-reversion exponent
+$\beta$ from the observable triple $(\hat d_s,\hat s,\hat H)$ (mean $|\mathrm{error}|=0.122$, $n=37$
+configurations), confirming roughness supplies exactly the coordinate the covariance discards.}
+\label{fig:ident}\label{fig:identrec}
+\end{figure}
+
+%=====================================================================
+\section{The statistic and its inference}\label{sec:infer}
+
+\paragraph{Construction.} For each fold--sector the raw consistency residual is
+$r_{\mathrm{cons}}=\hat H-H_{\mathrm{pred}}(\hat d_s)$ with the finite-size-corrected prediction
+$H_{\mathrm{pred}}=\tfrac12-(\hat d_s-c-a/\sqrt N)/4$, $(c,a)$ fitted leave-one-sector-out. The
+studentized statistic $\Zc$ centers $r_{\mathrm{cons}}$ and divides by a circular block-bootstrap
+\citep{kunsch1989,pr1994} estimate of its sampling spread.
+
+\paragraph{Why a benchmark slice, given Theorem~\ref{thm:ident}'s general map.} The prediction
+$H_{\mathrm{pred}}=\tfrac12-\hat d_s/4$ is \emph{not} the full two-parameter law: it is the law
+\eqref{eq:H} evaluated at the canonical slice $(\beta,\gamma)=(1,\tfrac14)$, since $1-(d_s+8\cdot
+\tfrac14)/(4\cdot1)=\tfrac12-d_s/4$. We test against this fixed reference slice rather than estimating
+$(\beta,\gamma)$ per fold for three reasons. (i) \emph{Identifiability vs.\ stability.}
+Theorem~\ref{thm:ident} shows $(\beta,\gamma)$ \emph{are} recoverable from $(\hat d_s,\hat s,\hat H)$,
+but the inversion \eqref{eq:identmap} divides by $\hat H$ and is ill-conditioned exactly where $\hat H$
+is small (the empirically relevant rough regime, $\hat H\approx0.05$); a per-fold $(\hat\beta,
+\hat\gamma)$ would inject that noise into every prediction. The benchmark slice trades the generality of
+the map for a low-variance null. (ii) \emph{What the diagnostic asks.} The object of interest is
+\emph{consistency}---does the measured roughness match what the residual geometry implies under a
+canonical specification?---not estimation of the latent dynamics; the slice fixes ``canonical'' and the
+finite-size terms $(c,a/\sqrt N)$ absorb the leading regime-specific offset. (iii) \emph{Honesty about
+power.} Using a fixed slice means $\Zc$ has no power against alternatives that move $(\beta,\gamma)$
+\emph{along} the slice's iso-$H_{\mathrm{pred}}$ direction; the general map of Theorem~\ref{thm:ident}
+is what one would use to chase those, at the cost of the conditioning in (i). The empirical claims below
+therefore concern departures \emph{across} the slice, which is where dispersion-risk misspecification
+lives. This choice is also \emph{empirically} dominant, not merely convenient: estimating the per-fold
+$(\beta,\gamma)$ from the full map of Theorem~\ref{thm:ident} and using them out of sample is far worse
+than the canonical slice (Appendix~\ref{app:slicemap})---in the empirically relevant rough regime the
+inversion is ill-conditioned (it divides by $\hat H\approx0.05$), so the recovered exponents are
+unstable and the resulting roughness forecasts carry several times the canonical error.
+
+\begin{proposition}[Asymptotic null]\label{prop:null}
+Under correct specification and the mixing/regularity conditions of Appendix~\ref{app:null}, $\Zc$ is
+asymptotically standard normal, since $\hat H$ and $\hat d_s$ are jointly asymptotically Gaussian as
+log--log regression functionals, provided their bias is of smaller order than their standard error.
+\end{proposition}
+
+\paragraph{Finite-sample calibration is the binding constraint, and we report it honestly.}
+The asymptotic result does \emph{not} transfer to realistic samples. On the author-supplied
+correctly-specified validation set ($n=37$ modal-OU configurations with known $H$), the studentized
+null residual has standard deviation $9.7$ rather than $1$; the empirical size of the nominal $5\%$
+two-sided test is $0.62$, and $95\%$ confidence intervals cover $0.38$ of the time
+(Figure~\ref{fig:calib}). A HAC standard error is worse (coverage $0.08$). The variance-inflation
+factor that would restore nominal size exceeds the value ($1.17$) used in earlier drafts by more than
+an order of magnitude. We therefore draw the only defensible conclusion:
+
+\begin{remark}[$\Zc$ is an ordinal flag, not a calibrated $p$-value]\label{rem:ordinal}
+We do not report $\Zc$ as a Gaussian test, and we use it only for \emph{ordering} (which fold--sectors
+are most inconsistent). Crucially, the abstention rule of Corollary~\ref{cor:size} does \emph{not} read
+a threshold off $\Zc$'s magnitude: abstention is triggered solely by (a) an estimated regime outside the
+window $0<H<\tfrac12$ and (b) cross-estimator disagreement in $\hat d_s$ (\S\ref{sec:results}), so no
+calibration of $\Zc$ is required for it. Every empirical claim in \S\ref{sec:results} rests on
+\emph{scale-free} inference---paired sign/Wilcoxon, cluster-robust $t$, and block bootstrap on
+fold-level error differences---none of which depends on the absolute scale of $\Zc$.
+\end{remark}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.58\textwidth]{figures/calibration_null.png}
+\caption{Finite-sample calibration of the studentized consistency residual under the
+\emph{correctly-specified} null ($n=37$). The empirical distribution is far over-dispersed relative to
+$N(0,1)$ (SD $9.7$; size at $5\%$ equal to $0.62$; $95\%$ coverage $0.38$). This is why $\Zc$ is used
+ordinally and inference is scale-free (Remark~\ref{rem:ordinal}).}
+\label{fig:calib}
+\end{figure}
+
+\paragraph{A simulation-calibrated reference (and its limits).} The over-dispersion is largely a
+\emph{bias} problem, not only a variance one: the consistency residual inherits the finite-sample bias of
+the heat-trace $\hat d_s$ and variogram $\hat H$ estimators, so it is not centred at zero, and the bias is
+regime-dependent. The principled remedy replaces the Gaussian reference with a Monte-Carlo one: for each
+regime cell $(N,d_s)$ bracketing the empirical panel we simulate correctly-specified modal-OU panels, run
+the \emph{exact} pipeline (\S\ref{sec:design}) to obtain the null distribution of $\Zc$, and read
+calibrated critical values from its percentiles; the lookup table is released
+(\texttt{analysis/calibrate\_zcons.py}, \texttt{results/zcons\_calibration\_table.csv}). The simulated
+$\hat d_s$ lands at $\approx1.9$, matching the empirical regime, and the calibrated bias is indeed
+regime-dependent (positive for $d_s\!=\!1$ graphs, negative for $d_s\!=\!2$), which is why the table is
+indexed by $(N,d_s)$ rather than a single cut-off. On held-out simulations---fresh draws from the same
+modal-OU process that defines the null, i.e.\ a well-specified-null self-consistency check---the
+Monte-Carlo reference restores calibration (Table~\ref{tab:calib}): the nominal-$5\%$ Gaussian size of
+$0.55$ (cell mean---the same over-rejection seen empirically, $0.62$) falls to $0.10$, $95\%$ coverage
+rises to $0.90$, and the test retains power $0.58$ against a structureless factor-model alternative (at
+the calibrated size, so an upper bound on power at exactly nominal level). Power against \emph{subtle}
+off-canonical-slice dynamics is strongly regime-dependent---$\approx0.5$ for $d_s\!=\!1$ graphs but near
+zero ($0.02$--$0.14$) for $d_s\!=\!2$, where the canonical null sits at the window edge---so the $0.29$
+cell mean masks a regime in which the test has little power. Two honest limits remain.
+First, the residual calibrated size above $0.05$ is a finite-simulation artefact ($100$ panels per cell
+here; the protocol scales to the $\sim$5{,}000 that would pin it to nominal). Second, and more
+substantively, the lattice-null $\Zc$ has SD $\approx1.5$, far below the empirical $9.7$: the modal null
+does not reproduce the full real-data over-dispersion, consistent with the generative model being only an
+approximation (Appendix~\ref{app:genmodel}). The Monte-Carlo table is therefore the best available
+calibrated reference and a quantified improvement over the Gaussian test, but it does not license absolute
+$\Zc$ inference on real data; the ordinal flag remains the conservative primary, exactly as
+\S\ref{sec:results} uses it.
+
+\begin{table}[!htbp]\centering
+\caption{Simulation calibration of $\Zc$ on correctly-specified modal-OU panels, averaged over $8$ regime
+cells ($d_s\in\{1,2\}$, $N\in\{25,49\}$, in-window $H$). The Gaussian reference badly over-rejects; the
+Monte-Carlo reference restores size to $\approx0.10$ (vs.\ $0.05$ nominal) and $\approx0.90$ coverage
+\emph{under the simulated null}---a self-consistency check that holds in simulation only and does not
+license absolute $\Zc$ inference on real data (see text). Source: \texttt{analysis/calibrate\_zcons.py}.}
+\label{tab:calib}
+\setlength{\tabcolsep}{5pt}\small
+\begin{tabular}{lc}
+\toprule
+Quantity (cell mean) & value \\
+\midrule
+Gaussian size at nominal $5\%$               & $0.55$ \\
+Monte-Carlo-calibrated size                  & $0.10$ \\
+Monte-Carlo-calibrated $95\%$ coverage       & $0.90$ \\
+power vs.\ structureless factor model        & $0.58$ \\
+power vs.\ off-canonical-slice dynamics      & $0.29$ \\
+lattice-null $\Zc$ SD (vs.\ empirical $9.7$) & $1.1$--$1.9$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Incremental value]\label{thm:inc}
+Adding a coordinate to a baseline predictor admits an exact incremental-variance decomposition:
+for a single added coordinate, the gain in population $R^2$ of the best linear predictor equals the squared
+semipartial correlation, that is, the squared correlation between the target and the part of the coordinate
+orthogonal to the baseline. It is nonzero exactly when the coordinate carries linear information about the
+target that the baseline lacks.
+\end{theorem}
+
+%=====================================================================
+\section{Empirical design}\label{sec:design}
+
+\paragraph{Data.} $349$ U.S.\ equities mapped to $11$ GICS sectors, daily, 2010--2025, reduced to a
+panel of $865$ sector--fold rows ($75$ folds carrying a trained model).
+
+\paragraph{Features and baselines.} Each sector--fold carries a low-volatility block, a factor block,
+a PCA/eigenvector block, and the geometry block (spectral dimension via a heat-trace estimator on the
+Ledoit--Wolf--shrunk \citep{lw2004} correlation Laplacian; dispersion roughness via the variogram of $\log D$). The
+single comparison from which any geometry claim is drawn is the \emph{full hybrid vs.\ the no-geometry
+hybrid}---identical except for the geometry block---so the contrast isolates its marginal value.
+
+\paragraph{Theory-designated hypotheses (specificity by design, not by selection).}
+The targets below are fixed \emph{by the theory}---which names the quantities the scaling law
+governs---before any model is fit. We call them ``theory-designated'' and make no claim of a
+timestamped public registration: the target partition is fixed a priori by the mathematics
+(Theorems~\ref{thm:law}--\ref{thm:impossible}), not by a registration record.
+We fix the hypotheses before evaluation, which converts the multiple-testing exposure into a
+specificity test:
+\begin{itemize}
+\item \emph{Primary:} next-window dispersion volatility.
+\item \emph{Secondary:} next-window mean dispersion.
+\item \emph{Specificity controls:} five unrelated targets (return, realized volatility, drawdown,
+Sharpe, roughness), expected to show \emph{no} improvement.
+\end{itemize}
+Family-wise correction is reported for the full battery, but the theory-designated primary target
+governs the headline.
+
+\paragraph{Protocol.} Expanding-window walk-forward over $75$ folds with a two-day embargo; ridge
+regression on standardized features; no feature or normalization uses full-sample statistics. The
+entire evaluation is reproduced by one command on the released panel (Appendix~\ref{app:repro}).
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+\paragraph{Why this target.} Dispersion volatility---the volatility of the cross-sectional standard
+deviation of returns---is not an arbitrary choice of target: it is the primary risk driver behind
+dispersion swaps, index-versus-constituent variance trades, and sector-rotation and risk-parity overlays
+that rely on residual-return independence, and it is governed in the modal model by the
+dynamics that Theorem~\ref{thm:impossible} shows the contemporaneous covariance cannot see. A factor model that
+systematically mis-forecasts it mis-prices the convexity in those instruments.
+
+We report two MAE conventions and state the difference once, so the headline numbers are never read as
+inconsistent (Table~\ref{tab:headline}). The \emph{fold-weighted} MAE averages each fold's error
+equally (the basis for the paired/cluster tests); the \emph{pooled} MAE averages over all
+fold--sector observations (the basis for the cross-target specificity table). Both show the geometry
+block helps on the primary target by a similar margin ($5.4\%$ fold-weighted, $5.1\%$ pooled).
+
+\begin{table}[!htbp]\centering
+\caption{Headline numbers, both conventions, primary target (next dispersion volatility). Fold-weighted
+values drive the inference of Table~\ref{tab:infer}; pooled values drive the specificity battery of
+Table~\ref{tab:spec}.}
+\label{tab:headline}
+\begin{tabular}{llcl}
+\toprule
+Quantity & Definition & Value & Source \\
+\midrule
+Hybrid MAE      & fold-weighted & $0.008057$ & \texttt{summary.csv}: \texttt{fold\_mae\_mean} \\
+No-geometry MAE & fold-weighted & $0.008513$ & \texttt{summary.csv}: \texttt{fold\_mae\_mean} \\
+Difference      & fold-weighted & $0.000456$ & derived \\
+Percent gain    & fold-weighted & $5.4\%$    & derived \\
+\addlinespace
+Hybrid MAE      & pooled        & $0.007956$ & \texttt{all\_targets\_hybrid.csv} \\
+No-geometry MAE & pooled        & $0.008387$ & \texttt{all\_targets\_hybrid.csv} \\
+Percent gain    & pooled        & $5.1\%$    & \texttt{all\_targets\_hybrid.csv}: \texttt{pct\_gain} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Primary target.} The geometry block lowers fold-level MAE on next-window dispersion
+volatility from $0.008513$ to $0.008057$, a $5.4\%$ reduction. Under the paired fold-level tests this
+is significant (one-sided $p_t=0.0223$, Wilcoxon $p_W=0.023$); we now stress-test that significance
+against dependence (Table~\ref{tab:infer}, Figure~\ref{fig:inforobust}). Clustering by fold gives
+$p=0.026$; the more conservative two-way cluster \citep{cgm2011} (fold $\times$ sector) gives $p=0.086$;
+a circular block bootstrap on fold-level differences moves from $p=0.016$ at one-fold blocks to
+$p\approx0.07$ at
+multi-quarter blocks. \textbf{The effect is significant under independence and \emph{suggestive} once
+cross-sectional and temporal dependence are modeled}, consistent with the family-wise picture below.
+
+\begin{table}[!htbp]\centering
+\caption{Primary effect (hybrid vs.\ no-geometry hybrid, next dispersion volatility, $75$ folds; $778$
+matched fold--sector pairs that both models score) under progressively more conservative, scale-free
+inference. The mean \emph{per-fold paired} improvement is $4.69\times10^{-4}$
+(\texttt{inference\_primary.json}); the difference of the aggregate fold-mean MAEs is
+$4.56\times10^{-4}$ (from \texttt{summary.csv}, Table~\ref{tab:headline}); a third estimand, the mean
+\emph{per-observation} paired gain over the $778$ pairs, is $4.47\times10^{-4}$. These differ only by
+weighting (fold vs.\ observation) and are reported together to avoid any appearance of
+inconsistency.}
+\label{tab:infer}
+\setlength{\tabcolsep}{5pt}\small
+\begin{tabular}{lcc}
+\toprule
+Inference & one-sided $p$ & note \\
+\midrule
+Paired $t$ on fold MAE                 & $0.0223$ & headline (matches harness) \\
+Wilcoxon signed-rank                    & $0.023$  & distribution-free \\
+Cluster-robust $t$, by fold ($G{=}75$)  & $0.026$  & temporal clustering \\
+Cluster-robust $t$, by sector ($G{=}11$)& $0.071$  & cross-sectional clustering \\
+Two-way cluster (fold $\times$ sector)  & $0.086$  & both dependencies \\
+Block bootstrap, $1$-fold blocks        & $0.016$  & near-independence \\
+Block bootstrap, $4$--$8$-fold blocks   & $0.073$  & multi-quarter dependence \\
+Romano--Wolf FWER \citep{rw2005} (7-target family) & $0.139$  & full-battery correction \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.66\textwidth]{figures/inference_robustness.png}
+\caption{One-sided $p$ for the primary improvement across dependence assumptions. Significant under
+fold clustering and near-independent bootstrap; suggestive ($p\approx0.07$--$0.09$) under two-way
+clustering and multi-quarter block bootstrap. The honest reading is a modest, dependence-sensitive
+effect.}
+\label{fig:inforobust}
+\end{figure}
+
+\paragraph{Specificity battery.} The geometry block helps exactly where the theory says it should:
+$+5.1\%$ on dispersion volatility and $+5.3\%$ on mean dispersion, and is neutral-to-negative on the
+five unrelated targets ($-4.1\%$ realized volatility, $-2.0\%$ drawdown, $-2.0\%$ Sharpe, $-0.7\%$
+return, $-2.2\%$ roughness; Table~\ref{tab:spec}, Figure~\ref{fig:spec}). We test the pattern rather
+than merely assert it: the two theory-designated dispersion targets are exactly the top two of the seven by
+MAE gain (mean gain $+5.21\%$ versus $-2.18\%$ on the five controls). Under random assignment of the
+seven realized gains to the seven target labels, that top-two coincidence has exact permutation
+probability $1/\binom{7}{2}=0.048$. We read this as a \emph{corroborating specificity contrast} rather than a
+significance proof: with only $\binom{7}{2}=21$ distinct label assignments the permutation reference is
+coarse and under-powered, but a confound with generic generating capacity would be unlikely to respect
+the theory's target partition this precisely.
+
+\begin{table}[!htbp]\centering
+\caption{Specificity. Pooled-MAE gain of the geometry block by target (positive $=$ geometry helps).
+Source: \texttt{all\_targets\_hybrid.csv}.}
+\label{tab:spec}
+\begin{tabular}{lccc}
+\toprule
+Target & Hybrid & No-geometry & Gain \\
+\midrule
+dispersion volatility (primary) & $0.007956$ & $0.008387$ & $+5.1\%$ \\
+dispersion mean (secondary)     & $0.001531$ & $0.001616$ & $+5.3\%$ \\
+return                          & $0.108761$ & $0.108039$ & $-0.7\%$ \\
+max drawdown                    & $0.067449$ & $0.066132$ & $-2.0\%$ \\
+realized volatility             & $0.036119$ & $0.034713$ & $-4.1\%$ \\
+Sharpe                          & $0.696162$ & $0.682275$ & $-2.0\%$ \\
+roughness $H$                   & $0.011569$ & $0.011323$ & $-2.2\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=0.49\textwidth]{figures/hybrid_dispersion_volatility.png}\hfill
+\includegraphics[width=0.49\textwidth]{figures/specificity_across_targets.png}
+\caption{Left: fold-level MAE on the primary target; the full hybrid sits below the matched
+no-geometry hybrid. Right: percent MAE change by target---positive only on the two theory-relevant
+dispersion targets.}
+\label{fig:spec}
+\end{figure}
+
+\paragraph{Studentized vs.\ raw.} Replacing the raw consistency residual with $\Zc$ improves fold-MAE
+significantly on the primary target ($p_t=0.0010$, $p_W=0.004$), so the ordinal statistic is also the
+empirically better one.
+
+\paragraph{A synthetic check that fails.} The law predicts that the operator-implied roughness
+$\tfrac12-\hat d_s/4$ rises with realized roughness $H$. I tested this by passing synthetic sectors through
+the same pipeline: 40 sectors that propagate on a ring with random $\gamma$, and 40 from a factor model with no
+graph (\texttt{analysis/negative\_control.py}). On the ring data the rank correlation is $-0.71$ ($p<10^{-6}$; $-0.65$
+with 20 sectors), which is strong and has the \emph{wrong sign}. On the factor model it is $-0.20$ ($p=0.21$).
+Every ring has dimension one, so all variation in $\hat d_s$ across these sectors is estimation, and it moves
+against roughness. The likely reason is that the dimension is read from the graph of return
+correlations, and the parameter that raises $H$ also lengthens those correlations and so raises $\hat d_s$. On the
+U.S.\ panel the same rank correlation is $0.01$ in the estimation window and $-0.07$ in the next. An earlier
+draft reported the size of the ring correlation as support for the diagnostic. It is evidence against reading
+$\hat d_s$ from a correlation graph as the dimension in Theorem~\ref{thm:law}. The forecasting result above
+does not use the implied roughness as a level, but its geometric interpretation is weaker for this reason.
+The studentized residual does better in the same check: its rank correlation with next-window dispersion
+volatility is $0.52$ on the ring data (permutation $p<0.001$) and $0.22$ on the factor model ($p=0.18$).
+
+\paragraph{Robustness to estimator choices.} The spectral-dimension \emph{level} is robust across
+seven graph constructions (Ledoit--Wolf full, $k$NN, RMT-cleaned, diffusion, partial-correlation, MST,
+scaled covariance): mean $\hat d_s$ ranges $1.66$--$2.00$ with per-fold fit $R^2\approx1.0$. Their
+cross-sectional \emph{rank} agreement is only moderate (median pairwise Spearman $0.17$), which is
+itself informative: it is why the operator's cross-estimator \emph{disagreement} serves as the
+abstention trigger of Corollary~\ref{cor:size}, and why we do not over-interpret a single sector--fold
+$\Zc$. The decisive robustness check rebuilds the \emph{entire} consistency block from each
+construction's $\hat d_s$ and adds it to the no-geometry hybrid (Appendix~\ref{app:robust},
+Table~\ref{tab:appFfull}): the headline gain survives on \emph{all seven} constructions ($+3.8\%$ to
+$+5.2\%$, median $+4.4\%$; cluster-by-fold $p\le0.08$), so the effect does not rest on any one operator's
+$\hat d_s$ ranking. The weaker single-coordinate version (Table~\ref{tab:appF}), adding only
+$h_X=\tfrac12-\hat d_s^X/4$ over a minimal baseline, \emph{is} construction-dependent (strong for
+RMT-cleaned and $k$NN, flat-to-negative elsewhere) and is best read as a lower bound. The appendix also
+audits the ordinal stability of $\Zc$ itself: its ranking is robust to the studentization (Spearman
+$0.95$ vs.\ the raw residual) but only weakly stable across constructions (Kendall $\tau=0.14$),
+confirming that only the within-construction comparative ordering---read where the estimators agree---is
+licensed.
+
+\paragraph{Consensus $\hat d_s$ and where the gain lives.} Reporting $\hat d_s$ as a distribution over the
+seven constructions rather than a point (\texttt{analysis/consensus\_ds.py}), the per-fold inter-quartile
+range (IQR) is small (median $0.14$, $90$th percentile $0.18$): the \emph{level} of $\hat d_s$ is in
+tight agreement and \emph{no} fold exceeds the $0.3$-unit disagreement that would trip the abstention of
+Corollary~\ref{cor:size}, so on this panel the gate never fires. Splitting folds by IQR, the geometry gain
+does \emph{not}, contrary to a natural guess, concentrate where the constructions agree most: the
+looser-agreement half gains $+7.7\%$ (cluster-by-fold $p=0.002$) against $+3.6\%$ ($p=0.33$) for the
+tighter half, and the gain rises monotonically across IQR terciles ($-0.5\%,\ +2.9\%,\ +6.0\%$). We read
+this not as a calibration of the flag but as evidence that $\hat d_s$ spread tracks genuine structural
+complexity---the regimes where a covariance risk model is most likely to be missing structure---rather
+than estimation noise to be gated away; we report the consensus median with its IQR band and make no claim
+that the agreement gate selects for gain.
+
+\paragraph{Generative-model diagnostics.} The modal-OU-on-graph model is a \emph{generative null}; we test
+it directly rather than assume it (Appendix~\ref{app:genmodel}; \texttt{analysis/model\_diagnostics.py}).
+Projecting market-residualised sector returns onto the eigenbasis of their residual-correlation Laplacian
+and treating each coordinate as a candidate mode, the literal model fares poorly: the modal mean-reversion
+does not scale as $\lambda_k^{\beta}$ (the $\log(-\log\hat\phi_k)$-on-$\log\lambda_k$ fit has median
+$R^2=0.07$, $\hat\beta\approx0.1$), the innovation variance does not scale as $\lambda_k^{2\gamma}$ (median
+$R^2=0.06$, $\hat\gamma\approx0$), and the modes are far from independent---the squared modal coordinates
+are significantly correlated for $\approx0.86$ of pairs at low and $\approx0.89$ at high frequency, a
+common-volatility (cross-sectional ARCH) effect rather than a low-frequency macro artefact alone. The
+honest reading is that the modal model is a tractable idealisation that \emph{generates} the
+roughness--dimension law and the indistinguishability structure, not a literal data-generating process for
+equity residuals. Neither the impossibility theorem (Theorem~\ref{thm:impossible}, a statement about
+covariance functions, with Proposition~\ref{prop:genimposs} removing the OU specialisation) nor the
+empirical diagnostic (whose value rests on the specificity battery and the out-of-sample mechanism
+replication of \S\ref{sec:replication}) depends on the literal model holding; the diagnostic is a
+measurement that survives its own generative null being only approximate.
+
+%=====================================================================
+\section{Use case and limitations}\label{sec:use}
+
+\paragraph{Risk-model governance.} The intended use is model risk, not allocation: $\Zc$ flags the
+sectors and windows where a factor/PCA risk model is missing dynamic residual structure---where the
+contemporaneous covariance alone would not reveal the misspecification. A risk
+manager reads a high-$\Zc$, inside-window fold as ``the covariance risk estimate here is
+under-specified; review before relying on its dispersion forecast.'' The improvement is concentrated
+on dispersion risk, exactly the quantity the theory governs.
+
+\paragraph{Not alpha, by design.} The object carries essentially no standalone directional information
+(rank-IC $\approx0$) and no trading performance is claimed for it. A specification diagnostic that forecast
+returns by itself would be hard to separate from a risk premium.
+
+\paragraph{Applications to dispersion pricing.} The target's relevance is concrete for desks that trade
+the cross-section directly. A factor model that mis-forecasts dispersion risk mis-prices the convexity in
+dispersion swaps and variance trades; the diagnostic enters such a model as a \emph{flag}, not a price.
+A high inside-window $\Zc$ signals that the measured dispersion roughness is rougher than the residual
+geometry implies under the canonical specification, so realised dispersion is liable to run above the
+factor model's residual-variance forecast---an under-pricing of dispersion exposure that a risk manager
+can act on by widening the dispersion-risk estimate before relying on it. We make no empirical pricing
+claim; the point is that the quantity the theory governs, and the only quantity the diagnostic improves,
+is one practitioners already price.
+
+\paragraph{Calibration caveats.} As shown in \S\ref{sec:infer}, absolute $\Zc$ inference is not
+licensed at realistic sample sizes; only its ordering and the scale-free tests are. Restoring nominal
+Gaussian calibration---through a dependence-aware variance estimator with a far larger correction than
+used here, or a fully nonparametric reference distribution---is the natural next methodological step.
+
+\paragraph{External validity: a single market, and an executed frozen-protocol replication.}
+We are explicit that the \emph{headline} empirical evidence is one market and one period (U.S.\ equity
+sectors, 2010--2025) and constitutes an illustration of the theory; the two out-of-sample replications
+below extend it to a fresh U.S.\ cross-section and to a second geography, but the headline estimates
+themselves are single-market. The theoretical contribution (Theorems~\ref{thm:impossible},~\ref{thm:ident})
+does not depend on any of it. To make
+the empirical claim falsifiable out of sample we fix in advance---and, in this version, execute twice
+out of sample (\S\ref{sec:replication})---the following replication; we state it precisely enough that a
+failure would count against the paper.
+
+\emph{Universes (any one suffices, in order of increasing stringency):} (a) U.S.\ \emph{sector ETFs}
+(the eleven SPDR sectors as the cross-section, with constituents forming the within-sector panel);
+(b) \emph{international developed-market} sectors (e.g.\ STOXX Europe / MSCI World sector partitions),
+testing geography invariance; (c) a \emph{survivorship-bias-free CRSP} universe with delisting returns,
+the decisive test against survivorship and selection artifacts.
+
+\emph{Frozen protocol (identical to \S\ref{sec:design}, no re-tuning):} the same feature blocks, the same
+expanding-window walk-forward with two-day embargo, the same ridge predictor, the same theory-designated
+primary (next dispersion volatility) and secondary (mean dispersion) targets, the same five specificity
+controls, and the same scale-free inference (paired, cluster-by-fold and -sector, two-way cluster, block
+bootstrap). All hyper-parameters are fixed at their U.S.-panel values before the new data are touched.
+
+\emph{Falsification criteria (declared in advance).} To avoid setting a bar our own
+pilot already clears, the criteria are stated in the \emph{most conservative} convention. The
+replication \emph{corroborates} the diagnostic if, in the new universe, (1) the geometry block improves
+the primary dispersion-volatility MAE under \emph{two-way} (fold $\times$ sector) clustering at
+$p<0.10$---the same test that yields only $p=0.086$ here, so this is not a weaker bar than the present
+result---with a positive effect on the secondary target as well, and (2) the specificity pattern holds:
+the two dispersion targets again rank in the top of the gain ordering (theory-designated permutation
+contrast $p<0.10$) and no systematic gain appears on the controls. It \emph{refutes} the empirical claim if the primary effect reverses sign, or if the geometry
+block helps the unrelated targets as much as the dispersion targets (which would indicate a generic
+capacity artifact rather than the theory-specified mechanism). Either outcome is publishable and is
+reported as it falls.
+
+\subsection{The executed replication}\label{sec:replication}
+We executed \emph{two} rungs out of sample, each exactly under the frozen protocol above with every
+hyper-parameter fixed at its U.S.-panel value before the new data were touched. The data builders,
+frozen-pipeline runners, and evaluator are released in \texttt{replication/}; both verdicts are computed
+mechanically against the pre-declared criteria.
+
+\paragraph{Rung (a): a fresh U.S.\ cross-section (mixed).} $208$ large-cap U.S.\ equities under the eleven
+SPDR sectors, $2010$--$2025$ ($745$ sector--fold rows, $75$ folds), distinct in composition from the
+original $349$-name panel (current-membership constituents, so this rung still carries survivorship bias;
+the survivorship-free CRSP test, rung~(c), remains future work). The \emph{specificity} signature
+transfers cleanly (Table~\ref{tab:repl}): the geometry block helps exactly the two dispersion targets
+($+5.8\%$ mean, $+1.2\%$ volatility, pooled) and is negative on all five controls (best $-0.9\%$), the two
+dispersion targets again the top two (permutation $p=0.048$). But the primary \emph{magnitude} attenuates,
+from $+5.4\%$ to $+1.6\%$ (fold-weighted), and is \emph{not} significant under the demanded inference
+(cluster-by-fold $p=0.33$, two-way $p=0.35$): by the pre-declared bar (two-way $p<0.10$) it does
+\emph{not} clear corroboration, and by the refutation criteria it is equally clearly \emph{not} refuted
+(sign preserved, no control gains). Mechanical verdict: \textbf{mixed}.
+
+\paragraph{Rung (b): European sectors (corroborates).} A curated cross-section of
+liquid European large caps under the same eleven-sector partition, $2010$--$2025$, EUR/GBP/CHF
+denominated; the frozen min-sector-size of ten leaves $7$ usable sectors ($536$ sector--fold rows, $77$
+folds). Here the diagnostic \emph{corroborates on every count}: the primary dispersion-volatility MAE
+improves by $+6.7\%$ (fold-weighted; $+6.8\%$ pooled, Table~\ref{tab:repl})---\emph{larger} than the U.S.\
+panel---and is significant under the most conservative
+test (cluster-by-fold $p=0.001$, cluster-by-sector $p=0.013$, two-way $p=0.002$, well below the $p<0.10$
+bar the U.S.\ panel only reached at $0.086$); the secondary gains $+10.7\%$; and the two dispersion
+targets are again the clear top two (permutation $p=0.048$), the controls several times smaller
+(best $+1.9\%$ versus $+6.8\%$ and $+10.7\%$ on the dispersion targets, a $\sim$3.6$\times$ gap). The localisation is marginally
+less clean than the U.S.\ panel---three controls show small positive gains ($\le1.9\%$) rather than
+uniformly negative ones---but is unambiguous. Mechanical verdict: \textbf{corroborates}.
+
+\begin{table}[!htbp]\centering
+\caption{Both executed frozen replications: pooled MAE gain of the geometry block by target (positive $=$
+geometry helps). The two theory-designated dispersion targets are the top two in both. Rung (a): fresh
+$208$-name U.S.\ cross-section, primary two-way $p=0.35$ (mixed). Rung (b): European sectors, primary
+two-way $p=0.002$ (corroborates). Source: \texttt{replication/evaluate\_replication.py}.}
+\label{tab:repl}
+\begin{tabular}{lcc}
+\toprule
+Target & (a) U.S.-fresh gain (\%) & (b) Europe gain (\%) \\
+\midrule
+mean dispersion (secondary)     & $+5.8$ & $+10.7$ \\
+dispersion volatility (primary) & $+1.2$ & $+6.8$ \\
+realized volatility             & $-0.9$ & $+0.7$ \\
+max drawdown                    & $-1.2$ & $-3.2$ \\
+roughness $H$                   & $-1.9$ & $-1.3$ \\
+return                          & $-2.6$ & $+1.9$ \\
+Sharpe                          & $-3.5$ & $+1.1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Reading.} Across both rungs the \emph{mechanism} the theory names---a dispersion-roughness
+coordinate that improves dispersion-risk forecasting and nothing else---survives out of sample: the
+specificity localisation holds in a fresh U.S.\ cross-section and in a different geography, and in Europe
+the primary effect is larger and significant. The primary \emph{effect size} is
+cross-section-specific---attenuated on the fresh U.S.\ names, amplified in Europe---so we claim transfer
+of the sign and localisation of the effect to one other region, not a universal magnitude. This is
+a materially stronger empirical footing than a single panel while remaining candid that the U.S.-fresh
+magnitude does not survive a conservative test. Neither rung bears on the theoretical contribution
+(Theorems~\ref{thm:impossible},~\ref{thm:ident}), which is non-empirical.
+
+%=====================================================================
+\section{Conclusion}\label{sec:conclusion}
+
+Factor diagnostics built on the contemporaneous covariance are structurally incomplete: distinct latent
+dynamics can share the same covariance matrix, and the difference is invisible to PCA, eigenvalue, and
+residual-covariance methods (Theorem~\ref{thm:impossible}), although lagged autocovariances reveal it. The roughness of cross-sectional dispersion
+is the coordinate they discard, and it identifies the latent dynamics in closed form
+(Theorem~\ref{thm:ident}). Built into a calibrated---and, where calibration fails, candidly
+ordinal---diagnostic, the coordinate delivers a modest, specific improvement in dispersion-risk
+forecasting on U.S.\ equities, with no directional alpha. The contribution is an invariant diagnostic
+for a class of misspecifications the contemporaneous covariance cannot detect; its value is in model-risk
+governance, not return prediction.
+
+\paragraph{Reproducibility.} The empirical results are reproduced by
+\texttt{python analysis/evaluate\_panel.py --panel data/panel\_us.csv --outdir results/repro}; the
+new inference, calibration, and robustness analyses are reproduced by the scripts in
+\texttt{analysis/}. Every reported number is traced to a source file in Appendix~\ref{app:repro}.
+
+%=====================================================================
+\appendix
+\section{Proof of Theorem~\ref{thm:resid}}\label{app:resid}
+Let $L\in\reals^{(n-p)\times n}$ act on observations of $y=Bf+\varepsilon$, $\Cov(\varepsilon)=\Sig\succ0$.
+
+\emph{Step 1 (invariance $\Leftrightarrow LB=0$).} Under $g_c:y\mapsto y+Bc$, $Ly\mapsto Ly+LBc$. The
+statistic $Ly$ is invariant for every $c\in\reals^{p}$ iff $LB=0$, i.e.\ $\row(L)\subseteq\ker(B^{\top})$.
+When $LB=0$, $Ly=L(Bf+\varepsilon)=L\varepsilon$ is free of the nuisance $f$, as required of a
+diagnostic for the idiosyncratic part.
+
+\emph{Step 2 (standardization).} $\Cov(Ly)=\Cov(L\varepsilon)=L\Sig L^{\top}$; the standardization
+constraint is $L\Sig L^{\top}=I_{n-p}$, under which $\Cov(Ly)=I$.
+
+\emph{Step 3 (existence).} The $\Sig$-orthogonal projector $\Pgeo=B(B^{\top}\Sig^{-1}B)^{-1}B^{\top}
+\Sig^{-1}$ is idempotent and $\Sig$-self-adjoint ($\Sig^{-1}\Pgeo=\Pgeo^{\top}\Sig^{-1}$), and
+$\Qgeo=I-\Pgeo$ satisfies $\Qgeo B=0$, $\rank\Qgeo=n-p$. The matrix
+$M:=\Sig^{-1/2}\Qgeo\Sig\Qgeo^{\top}\Sig^{-1/2}=\Sig^{-1/2}\Qgeo\Sig^{1/2}$ is a Euclidean-orthogonal
+projector ($M=M^{\top}=M^{2}$, $\rank M=n-p$) onto $\Sig^{-1/2}\col(B)^{\perp}$. Choose an isometry
+$V\in\reals^{n\times(n-p)}$ with $V^{\top}V=I_{n-p}$ and $VV^{\top}=M$, and set $L_0=V^{\top}\Sig^{-1/2}$.
+Then $L_0\Sig L_0^{\top}=V^{\top}\Sig^{-1/2}\Sig\Sig^{-1/2}V=V^{\top}V=I$, and since $V^{\top}=V^{\top}M$
+and $M\Sig^{-1/2}B=0$ we get $L_0B=V^{\top}M\Sig^{-1/2}B=0$. Thus $L_0$ is admissible and
+$L_0 y=V^{\top}\widetilde\varepsilon$ with $\widetilde\varepsilon=\Sig^{-1/2}\Qgeo y$ of
+Definition~\ref{def:resid}.
+
+\emph{Step 4 (uniqueness up to $\Oorth(n-p)$).} If $L_1,L_2$ are admissible they share row space
+$\ker(B^{\top})$ (dimension $n-p$) and full row rank, so $L_2=AL_1$ for some invertible
+$A\in\reals^{(n-p)\times(n-p)}$. Standardization forces $I=L_2\Sig L_2^{\top}=A(L_1\Sig L_1^{\top})A^{\top}
+=AA^{\top}$, hence $A\in\Oorth(n-p)$. The admissible family is therefore $\{U L_0:U\in\Oorth(n-p)\}$, and
+$L^{\top}L=L_0^{\top}U^{\top}UL_0=L_0^{\top}L_0$ is identical for all admissible $L$; every rotation-%
+invariant functional of $Ly$ (in particular $\|Ly\|^{2}$ and the residual-operator spectrum) is thus
+well defined.
+
+\emph{Step 5 (maximal invariance).} $\mathcal G=\{g_c\}$ acts by translation along $\mathcal M=\col(B)$;
+a statistic is invariant iff constant on the cosets $y+\mathcal M$. The map $y\mapsto\Qgeo y$ is constant
+on cosets ($\Qgeo B=0$) and injective on the quotient $\reals^{n}/\mathcal M\cong\mathcal M^{\perp_\Sig}$
+(because $\ker\Qgeo=\mathcal M$), and whitening $\Sig^{-1/2}$ is a linear bijection onto $\reals^{n-p}$.
+Hence $\widetilde\varepsilon$ separates the cosets and any invariant $T$ factors as $T=h(\widetilde
+\varepsilon)$: $\widetilde\varepsilon$ is a maximal invariant, so no invariant diagnostic can use
+information it discards.
+
+\emph{Step 6 (optimality).} Let $R\in\reals^{n\times n}$ be any linear invariant residual, $RB=0$, and
+consider its error $Ry-\varepsilon=(R-I)\varepsilon$ as a predictor of $\varepsilon$. Since $R\Pgeo=0$ and
+$\Qgeo\Pgeo=0$,
+\[
+\E\big[(\Qgeo-I)\varepsilon\varepsilon^{\top}(R-\Qgeo)^{\top}\big]
+=-\Pgeo\Sig(R-\Qgeo)^{\top}=-\Sig\Pgeo^{\top}(R-\Qgeo)^{\top}=-\Sig\big((R-\Qgeo)\Pgeo\big)^{\top}=0,
+\]
+using $\Pgeo\Sig=\Sig\Pgeo^{\top}$. The error covariance therefore splits as
+\begin{equation}
+\E\big[(R-I)\varepsilon\varepsilon^{\top}(R-I)^{\top}\big]
+=\Pgeo\Sig\Pgeo^{\top}+(R-\Qgeo)\Sig(R-\Qgeo)^{\top},
+\label{eq:domination}
+\end{equation}
+and the second term is positive semidefinite and vanishes only for $R=\Qgeo$. For the least-squares residual
+$R=I-B(B^{\top}B)^{-1}B^{\top}$, the equality $R=\Qgeo$ holds exactly when $\Sig\,\col(B)=\col(B)$, the
+classical condition under which least squares and generalized least squares \citep{aitken1935} agree.
+$\blacksquare$
+
+\section{Proof of Theorem~\ref{thm:law} and the $8\gamma$ constant}\label{app:diag}
+Throughout, $(\lambda_k,u_k)$ are the eigenpairs of the normalized Laplacian $\mathcal L=I-D^{-1/2}WD^{-1/2}$ with $0=\lambda_1\le\cdots\le\lambda_N\le2$ and orthonormal $u_k$; the constant mode $\lambda_1=0$ is excluded (returns are de-meaned). Each mode obeys the independent Ornstein--Uhlenbeck (OU) dynamics $dY_k=-\lambda_k^{\beta}Y_k\,dt+\sigma\lambda_k^{\gamma}\,dW_k$ with independent Brownian motions $\{W_k\}$, and $D(t)=\tfrac1N\sum_k Y_k(t)^2$, $\Delta_\tau D=D(t+\tau)-D(t)$, $\tau>0$.
+
+\emph{Step 1 (modal second moments).} For fixed $k$ the OU equation is linear with constant coefficients, so in stationarity $Y_k$ is a zero-mean stationary \emph{Gaussian} process. Its stationary variance solves the Lyapunov balance $2\lambda_k^{\beta}v_k=\sigma^2\lambda_k^{2\gamma}$, giving
+\begin{equation}
+v_k:=\Var\big(Y_k(t)\big)=\frac{\sigma^2}{2}\,\lambda_k^{\,2\gamma-\beta},
+\qquad s:=2\gamma-\beta,
+\label{eq:diag-vk}
+\end{equation}
+and the OU autocovariance decays at the modal rate $\lambda_k^{\beta}$,
+\begin{equation}
+\Cov\big(Y_k(t),Y_k(t+\tau)\big)=v_k\,e^{-\lambda_k^{\beta}|\tau|}.
+\label{eq:diag-acf}
+\end{equation}
+Methods built on the contemporaneous covariance see the cross-section only through the shape exponent $s=2\gamma-\beta$; the roughness law below is what separates $\gamma$ from $\beta$.
+
+\emph{Step 2 (squared-increment variance via Isserlis/Wick).} Fix $k$ and write $a:=Y_k(t+\tau)$, $b:=Y_k(t)$. By Step~1 the pair $(a,b)$ is jointly Gaussian, each marginal $\mathcal N(0,v_k)$, with correlation
+\begin{equation}
+\rho:=\frac{\Cov(a,b)}{v_k}=e^{-\lambda_k^{\beta}\tau}.
+\label{eq:diag-rho}
+\end{equation}
+For a centered Gaussian $X\sim\mathcal N(0,v_k)$, $\E X^4=3v_k^2$, so $\Var(X^2)=\E X^4-(\E X^2)^2=3v_k^2-v_k^2=2v_k^2$; hence $\Var(a^2)=\Var(b^2)=2v_k^2$. Isserlis' (Wick's) theorem applied to the centered quartic $\E[a^2b^2]=\E a^2\,\E b^2+2(\E ab)^2$ gives
+\begin{equation}
+\Cov(a^2,b^2)=\E[a^2b^2]-\E a^2\,\E b^2=2\big(\Cov(a,b)\big)^2=2v_k^2\rho^2 .
+\label{eq:diag-isserlis}
+\end{equation}
+Combining, and using $\Delta_\tau Y_k^2=a^2-b^2$,
+\begin{align}
+\Var\big(\Delta_\tau Y_k^2\big)
+&=\Var(a^2)+\Var(b^2)-2\,\Cov(a^2,b^2)\notag\\
+&=2v_k^2+2v_k^2-4v_k^2\rho^2
+=4v_k^2\big(1-\rho^2\big)
+=4v_k^2\big(1-e^{-2\lambda_k^{\beta}\tau}\big).
+\label{eq:diag-modalvar}
+\end{align}
+
+\emph{Step 3 (sum over independent modes).} The modes $\{Y_k\}$ are driven by independent Brownian motions, so the processes $\{Y_k^2\}_k$ are mutually independent and their increments are uncorrelated. The variance of $\Delta_\tau D=\tfrac1N\sum_k\Delta_\tau Y_k^2$ is therefore additive:
+\begin{equation}
+\Var\big(\Delta_\tau D\big)
+=\frac{1}{N^2}\sum_{k}\Var\big(\Delta_\tau Y_k^2\big)
+=\frac{4}{N^2}\sum_{k}v_k^2\big(1-e^{-2\lambda_k^{\beta}\tau}\big),
+\label{eq:diag-sum}
+\end{equation}
+using \eqref{eq:diag-modalvar}. The dispersion process is rotation invariant, so this expression depends on the graph only through the spectrum $\{\lambda_k\}$.
+
+\emph{Step 4 (continuum limit).} Squaring \eqref{eq:diag-vk} gives $v_k^2=\tfrac{\sigma^4}{4}\lambda_k^{\,4\gamma-2\beta}$. Replacing the modal sum by an integral against the density of states $\rho(\lambda)\propto\lambda^{d_s/2-1}$ (as $\lambda\downarrow0$), with ultraviolet edge $\Lambda$ ($\Lambda\le2$), \eqref{eq:diag-sum} becomes, up to a positive $\tau$-independent constant absorbing $4/N^2$ and the DOS prefactor,
+\begin{equation}
+\Var\big(\Delta_\tau D\big)
+\;\propto\;\sigma^4\!\int_0^{\Lambda}
+\lambda^{\,d_s/2-1}\;\lambda^{\,4\gamma-2\beta}\,
+\big(1-e^{-2\lambda^{\beta}\tau}\big)\,d\lambda
+=\sigma^4\!\int_0^{\Lambda}
+\lambda^{\,d_s/2-1+4\gamma-2\beta}\,
+\big(1-e^{-2\lambda^{\beta}\tau}\big)\,d\lambda .
+\label{eq:diag-integral}
+\end{equation}
+The integrand exponent on $\lambda$ is exactly $d_s/2-1+4\gamma-2\beta$; the factor $1-e^{-2\lambda^{\beta}\tau}$ supplies the $\tau$-dependence and regularizes the infrared end (it vanishes like $\lambda^{\beta}$ as $\lambda\downarrow0$).
+
+\emph{Step 5 (scaling by substitution).} Substitute $u=2\lambda^{\beta}\tau$, so that
+\begin{equation}
+\lambda=\Big(\frac{u}{2\tau}\Big)^{1/\beta},
+\qquad
+d\lambda=\frac{1}{\beta}(2\tau)^{-1/\beta}\,u^{1/\beta-1}\,du,
+\label{eq:diag-sub}
+\end{equation}
+with the upper limit mapping to $\Lambda'=2\Lambda^{\beta}\tau$. Carrying \eqref{eq:diag-sub} into \eqref{eq:diag-integral} and collecting \emph{every} power of $\tau$,
+\begin{align}
+\lambda^{\,d_s/2-1+4\gamma-2\beta}\,d\lambda
+&=\Big(\tfrac{u}{2\tau}\Big)^{(d_s/2-1+4\gamma-2\beta)/\beta}
+\cdot\frac{1}{\beta}(2\tau)^{-1/\beta}u^{1/\beta-1}\,du
+\notag\\
+&=\frac{1}{\beta}\,(2)^{-\,[(d_s/2+4\gamma-2\beta)/\beta]}\;
+\tau^{-(d_s/2+4\gamma-2\beta)/\beta-1/\beta}\;
+u^{\,(d_s/2-1+4\gamma-2\beta)/\beta+1/\beta-1}\,du
+\notag\\
+&\propto\;
+\tau^{-(d_s/2+4\gamma-2\beta)/\beta}\;
+u^{\,(d_s/2+4\gamma-2\beta)/\beta-1}\,du .
+\label{eq:diag-taupower}
+\end{align}
+The two $-1/\beta$ contributions from $\lambda^{-1+\cdots}$ and from $(2\tau)^{-1/\beta}$ in $d\lambda$ combine in the $\tau$-exponent; in the $u$-exponent the $+1/\beta$ from $d\lambda$ cancels the stray $-1/\beta$, leaving the clean power $(d_s/2+4\gamma-2\beta)/\beta-1$. Now reduce the overall $\tau$-power of \eqref{eq:diag-taupower}:
+\begin{equation}
+-\frac{d_s/2+4\gamma-2\beta}{\beta}
+=-\frac{d_s/2+4\gamma}{\beta}+2
+=2-\frac{d_s+8\gamma}{2\beta}.
+\label{eq:diag-collapse}
+\end{equation}
+Hence \eqref{eq:diag-integral} factorizes as
+\begin{equation}
+\Var\big(\Delta_\tau D\big)
+\;\propto\;\tau^{\,2-(d_s+8\gamma)/(2\beta)}\;I(\tau),
+\qquad
+I(\tau)=\int_0^{\Lambda'}u^{\,(d_s/2+4\gamma-2\beta)/\beta-1}\big(1-e^{-u}\big)\,du,
+\label{eq:diag-factorize}
+\end{equation}
+where $I(\tau)$ carries no explicit $\tau$ except through its upper limit $\Lambda'=2\Lambda^{\beta}\tau$. Provided $I(\tau)\to I\in(0,\infty)$ as $\tau\to\infty$ (verified in Step~7), $\Var(\Delta_\tau D)\propto\tau^{\,2-(d_s+8\gamma)/(2\beta)}$. Matching to the increment scaling $\Var(\Delta_\tau D)\propto\tau^{2H}$ that defines the roughness exponent $H$,
+\begin{equation}
+2H=2-\frac{d_s+8\gamma}{2\beta}
+\quad\Longrightarrow\quad
+H=1-\frac{d_s+8\gamma}{4\beta},
+\label{eq:diag-H}
+\end{equation}
+which is \eqref{eq:H}.
+
+\emph{Step 6 (the $8\gamma$ constant, explicitly).} The coefficient of $\gamma$ in \eqref{eq:diag-H} can be traced through three exact steps. (a) The modal variance \eqref{eq:diag-vk} carries the exponent $2\gamma$ (from $v_k\propto\lambda_k^{2\gamma-\beta}$). (b) Forming $D=\tfrac1N\sum_kY_k^2$ \emph{squares} the modal variance: $v_k^2\propto\lambda_k^{4\gamma-2\beta}$ in \eqref{eq:diag-integral}, doubling $2\gamma\to4\gamma$. (c) The change of variables collapses the $\tau$-exponent to $(d_s/2+4\gamma)/\beta$ in \eqref{eq:diag-collapse}; clearing the factor $\tfrac12$ on $d_s$ to write a single fraction $(d_s/2+4\gamma)/\beta=(d_s+8\gamma)/(2\beta)$ doubles $4\gamma\to8\gamma$. Thus $2\gamma\to4\gamma\to8\gamma$: a squaring (variance to fourth moment) followed by the normalization $\tfrac12(d_s+8\gamma)$. The $\sigma^4$ prefactor produced by squaring $v_k$ is $\tau$-independent and is absorbed into the proportionality constant in \eqref{eq:diag-integral}--\eqref{eq:diag-factorize}; only the exponent $8\gamma$ survives in $H$. This is why the dispersion exponent carries $8\gamma$ and not the $2\gamma$ of the modal variance.
+
+\emph{Step 7 (validity window $0<H<\tfrac12$, both boundaries).} The rescaled cutoff
+$\Lambda'=2\Lambda^{\beta}\tau$ is finite for finite $\tau$. For $\tau\Lambda^{\beta}\ll1$ every mode is still
+in its linear regime, $1-e^{-2\lambda^{\beta}\tau}\approx2\lambda^{\beta}\tau$, and
+$\Var(\Delta_\tau D)\propto\tau$: the shortest lags are diffusive whatever the parameters. The power law
+appears as $\tau$ grows, because then $\Lambda'\to\infty$ and $I(\tau)$ tends to
+\begin{equation}
+I=\int_0^{\infty}u^{\,p-1}\big(1-e^{-u}\big)\,du,
+\qquad
+p:=\frac{d_s/2+4\gamma-2\beta}{\beta},
+\label{eq:diag-Iinf}
+\end{equation}
+which must be finite and positive. The integrand is nonnegative, so $I>0$ automatically; finiteness needs convergence at \emph{both} ends of the $u$-axis.
+
+\emph{(a) Small-$u$ end $u\to0$ (slow modes, $\lambda^{\beta}\tau\ll1$).} Here $1-e^{-u}\sim u$, so the integrand $\sim u^{p-1}\cdot u=u^{p}$, integrable on $(0,1]$ iff $p>-1$:
+\begin{equation}
+p>-1
+\iff \frac{d_s/2+4\gamma-2\beta}{\beta}>-1
+\iff d_s/2+4\gamma-2\beta>-\beta
+\iff d_s+8\gamma>2\beta
+\iff H<\tfrac12,
+\label{eq:diag-IR}
+\end{equation}
+the last step by \eqref{eq:diag-H}, since $d_s+8\gamma>2\beta\Leftrightarrow(d_s+8\gamma)/(4\beta)>\tfrac12\Leftrightarrow H<\tfrac12$. This is the infrared ($\lambda\downarrow0$) end of the spectrum.
+
+\emph{(b) Large-$u$ end $u\to\infty$ (modes that have already decorrelated, $\lambda^{\beta}\tau\gg1$).} Here $1-e^{-u}\to1$, so the integrand $\sim u^{p-1}$, integrable on $[1,\infty)$ iff $p-1<-1$, i.e.\ $p<0$:
+\begin{equation}
+p<0
+\iff \frac{d_s/2+4\gamma-2\beta}{\beta}<0
+\iff d_s/2+4\gamma<2\beta
+\iff d_s+8\gamma<4\beta
+\iff H>0,
+\label{eq:diag-UV}
+\end{equation}
+again by \eqref{eq:diag-H}, since $d_s+8\gamma<4\beta\Leftrightarrow(d_s+8\gamma)/(4\beta)<1\Leftrightarrow H>0$. Combining \eqref{eq:diag-IR}--\eqref{eq:diag-UV}, $I\in(0,\infty)$ \emph{iff} $0<H<\tfrac12$, and on exactly this window $\Var(\Delta_\tau D)\propto\tau^{2H}$ as $\tau\to\infty$ with the constant $H$ of \eqref{eq:diag-H}. On a finite graph the sum has a smallest nonzero eigenvalue $\lambda_2$. Replacing it by the integral requires $\lambda_2^{\beta}\tau\ll1$, and once $\lambda_2^{\beta}\tau\gg1$ every mode has decorrelated, $\Var(\Delta_\tau D)$ is constant and the local exponent is $0$. This gives the range of lags in the theorem.
+
+\emph{Outside the window.} If $d_s+8\gamma<2\beta$ ($p<-1$), the integral in \eqref{eq:diag-integral} is
+dominated by slow modes. There $\int_0^{\Lambda}\lambda^{d_s/2-1+4\gamma-2\beta}\,\lambda^{\beta}\,d\lambda$
+diverges at the origin, so the sum is controlled by the few smallest eigenvalues, for which
+$1-e^{-2\lambda^{\beta}\tau}\approx2\lambda^{\beta}\tau$ up to lags of order $\lambda_2^{-\beta}$. Hence
+$\Var(\Delta_\tau D)\propto\tau$ and the exponent is $\tfrac12$, with a logarithmic correction at $p=-1$. If
+$d_s+8\gamma>4\beta$ ($p>0$), $\int_0^{\Lambda}\lambda^{d_s/2-1+4\gamma-2\beta}\,d\lambda$ converges, so
+$\Var(\Delta_\tau D)$ tends to a finite constant as $\tau$ grows and the exponent is $0$. The window
+$0<H<\tfrac12$ and the abstention rule of Corollary~\ref{cor:size} are therefore convergence conditions on
+\eqref{eq:diag-Iinf}, not modeling assumptions. $\blacksquare$
+
+\section{Proof of Theorem~\ref{thm:rv}}\label{app:rv}
+Throughout, $\tau\to\infty$ is the increment lag, taken after the graph has grown to its limiting spectrum, and $\Lambda$ is the spectral cutoff; all integrals run over the punctured infrared window $\lambda\in(0,\Lambda]$ (the constant mode $\lambda_1=0$ is excluded, consistent with de-meaned returns). We relax the exact power-law primitives of Appendix~\ref{app:diag} to regularly varying ones and show (i) the roughness exponent $H$ of \eqref{eq:H} is preserved, and (ii) the log--log estimator bias is a second-order remainder whose rate is governed by the de Haan parameter $\varrho$, with no universal $N^{-1/2}$ law.
+
+\medskip
+\emph{Step 1 (regularly varying primitives).} Recall that a positive measurable $\ell$ is \emph{slowly varying at $0$} if
+\begin{equation}
+\lim_{\lambda\downarrow0}\frac{\ell(c\lambda)}{\ell(\lambda)}=1\qquad\text{for every }c>0,
+\label{eq:sv}
+\end{equation}
+and a function $f$ is \emph{regularly varying at $0$ with index $\alpha\in\reals$} if $f(\lambda)=\lambda^{\alpha}\ell(\lambda)$ with $\ell$ slowly varying. (Examples: $\ell\equiv\text{const}$, $\ell(\lambda)=|\log\lambda|^{q}$, $\ell(\lambda)=\log|\log\lambda|$; none is an exact power.) We replace the exact density of states $\rho(\lambda)\propto\lambda^{d_s/2-1}$ by the regularly varying primitive
+\begin{equation}
+\rho(\lambda)=\lambda^{d_s/2-1}\,\ell(\lambda),\qquad \ell\ \text{slowly varying at }0,
+\label{eq:rho-rv}
+\end{equation}
+and likewise allow the modal scalings to carry slowly varying corrections, i.e. the stationary variance $v_k=\tfrac{\sigma^2}{2}\lambda_k^{2\gamma-\beta}\ell_v(\lambda_k)$ and the drift $\lambda_k^{\beta}$ are read off from \eqref{eq:rho-rv}-type primitives. Absorbing every such $\ell_v$ into a single slowly varying factor (a finite product of slowly varying functions is slowly varying, and $\ell$ raised to a power is slowly varying), the increment integral of Appendix~\ref{app:diag} acquires exactly one slowly varying weight $\ell$. The exact-power case is recovered at $\ell\equiv\mathrm{const}$.
+
+\medskip
+\emph{Step 2 (Karamata / Abelian--Tauberian reduction).} We use Karamata's theorem in its infrared form: \emph{if $\ell$ is slowly varying at $0$ and $a>-1$, then}
+\begin{equation}
+\int_0^{x}t^{a}\,\ell(t)\,dt\ \sim\ \frac{x^{a+1}\ell(x)}{a+1}\qquad(x\downarrow0).
+\label{eq:karamata}
+\end{equation}
+By Isserlis' theorem (Appendix~\ref{app:diag}), $\Var(\Delta_\tau Y_k^2)=4v_k^2(1-e^{-2\lambda_k^{\beta}\tau})$; summing over modes against \eqref{eq:rho-rv} gives, in the continuum limit and up to the fixed constant $\sigma^4$,
+\begin{equation}
+I(\tau)=\int_0^{\Lambda}\lambda^{\,d_s/2-1+4\gamma-2\beta}\,\ell(\lambda)\,\bigl(1-e^{-2\lambda^{\beta}\tau}\bigr)\,d\lambda,
+\qquad a:=\tfrac{d_s}{2}-1+4\gamma-2\beta .
+\label{eq:Itau}
+\end{equation}
+The substitution of Appendix~\ref{app:diag}, $u=2\lambda^{\beta}\tau$ (so $\lambda=(u/2\tau)^{1/\beta}$ and $d\lambda=\tfrac{1}{\beta}(2\tau)^{-1/\beta}u^{1/\beta-1}\,du$), turns \eqref{eq:Itau} into
+\begin{equation}
+I(\tau)=\frac{(2\tau)^{-(a+1)/\beta}}{\beta}\int_0^{2\Lambda^{\beta}\tau} u^{(a+1)/\beta-1}\,\ell\!\Bigl((u/2\tau)^{1/\beta}\Bigr)\,(1-e^{-u})\,du .
+\label{eq:Isub}
+\end{equation}
+The prefactor exponent is
+\begin{equation}
+-\frac{a+1}{\beta}=-\frac{1}{\beta}\Bigl(\tfrac{d_s}{2}+4\gamma-2\beta\Bigr)=2-\frac{d_s+8\gamma}{2\beta}=2H,
+\qquad H=1-\frac{d_s+8\gamma}{4\beta},
+\label{eq:2H}
+\end{equation}
+exactly the exponent of \eqref{eq:H}. It remains to show the $u$-integral in \eqref{eq:Isub} contributes only a slowly varying factor in $\tau$. Write $c:=(a+1)/\beta$; by \eqref{eq:2H} the prefactor exponent is $-(a+1)/\beta=2H$, so $c=-2H$, and the validity window $0<H<\tfrac12$ is exactly $-1<c<0$ (the upper edge $H=\tfrac12$, i.e.\ $c=-1$, is where the increments saturate and the law breaks, Theorem~\ref{thm:law}). For fixed $u$ and $\tau\to\infty$ the argument $(u/2\tau)^{1/\beta}$ tends to $0$, and slow variation \eqref{eq:sv} gives $\ell\bigl((u/2\tau)^{1/\beta}\bigr)/\ell\bigl((1/2\tau)^{1/\beta}\bigr)\to1$, since $u^{1/\beta}$ is a constant factor inside a slowly varying argument; the upper limit $2\Lambda^\beta\tau$ tends to infinity, and the factor $u^{c-1}(1-e^{-u})\sim u^{c}$ is integrable at $0$ iff $c>-1$ (i.e.\ $H<\tfrac12$), while at the tail $1-e^{-u}\to1$ leaves $u^{c-1}$, integrable iff $c<0$ (i.e.\ $H>0$); on the window $-1<c<0$ both hold, so by Potter's bounds and dominated convergence
+\begin{equation}
+\int_0^{2\Lambda^{\beta}\tau} u^{c-1}\ell\!\bigl((u/2\tau)^{1/\beta}\bigr)(1-e^{-u})\,du
+\ \sim\ \ell\!\bigl(\tau^{-1/\beta}\bigr)\!\int_0^{\infty}\! u^{c-1}(1-e^{-u})\,du ,
+\label{eq:uint}
+\end{equation}
+the remaining integral $\int_0^{\infty}u^{c-1}(1-e^{-u})\,du=-\Gamma(c)$, finite and positive for $-1<c<0$ (equivalently $0<H<\tfrac12$). Combining \eqref{eq:Isub}--\eqref{eq:uint},
+\begin{equation}
+\boxed{\,I(\tau)\ \sim\ C\,\tau^{2H}\,\ell\!\bigl(\tau^{-1/\beta}\bigr)\,},\qquad
+C=\frac{2^{-(a+1)/\beta}}{\beta}\int_0^{\infty}u^{c-1}(1-e^{-u})\,du,
+\label{eq:Iasymp}
+\end{equation}
+so $\Var(\Delta_\tau D)\sim C\sigma^4\tau^{2H}\ell(\tau^{-1/\beta})$. Because $\tau^{-1/\beta}\to0$, where $\ell$ is slowly varying, the factor $\ell(\tau^{-1/\beta})$ is itself slowly varying in $\tau$ (a slowly varying function of a power is slowly varying), hence $o(\tau^{-\epsilon})$ and $\omega(\tau^{\epsilon})$ for every $\epsilon>0$: it cannot alter the leading power $\tau^{2H}$. \emph{The roughness exponent is exactly $H=1-(d_s+8\gamma)/(4\beta)$ of \eqref{eq:H}; only the prefactor is perturbed, from the constant $C$ to $C\,\ell(\tau^{-1/\beta})$.} This is exponent invariance.
+
+\medskip
+\emph{Step 3 (second-order / de Haan condition).} Exponent invariance is an Abelian (leading-order) statement; the \emph{estimator} sees the rate at which the empirical log--log slope approaches $2H$, which is set by the slowly varying part. To quantify it we impose the standard second-order condition of de Haan theory. Let $U$ denote the relevant tail spectral/quantile function: in the variogram channel $U(t)$ is the variogram $\Var(\Delta_\tau D)$ at $\tau=t$, and in the heat-trace channel $U(t)=\Tr e^{-t\mathcal L}\big|_{\lambda>0}$; in both, $U$ is regularly varying as $t\to\infty$, with index $\kappa=2H$ and $\kappa=-d_s/2$ respectively. The \emph{second-order condition} asserts the existence of a function $A(t)\to0$ of constant sign and a \emph{second-order parameter} $\varrho\le0$ such that
+\begin{equation}
+\lim_{t\to\infty}\frac{1}{A(t)}\left(\frac{U(tx)}{U(t)}-x^{\kappa}\right)=x^{\kappa}\,\frac{x^{\varrho}-1}{\varrho}\qquad(\text{for }\varrho=0,\ \text{read }\tfrac{x^{\varrho}-1}{\varrho}:=\log x),
+\label{eq:dehaan}
+\end{equation}
+for all $x>0$. Here $|A|$ is itself regularly varying with index $\varrho$, and \eqref{eq:dehaan} is precisely the assertion that the slowly varying correction $\ell$ of \eqref{eq:rho-rv}--\eqref{eq:Iasymp} converges to its limit at the polynomial-in-$\log$ rate encoded by $A$. The exact-power case is $A\equiv0$. Equation~\eqref{eq:dehaan} is the only extra hypothesis; it is strictly weaker than assuming an exact power law and is satisfied by every primitive in the examples of Step~1 (with $\varrho<0$ for power-corrected $\ell$ and $\varrho=0$ for logarithmic $\ell$).
+
+\medskip
+\emph{Step 4 (estimator bias rate).} The roughness exponent is estimated as the slope of a log--log regression: either $\widehat{2H}=$ slope of $\log\Var(\Delta_\tau D)$ on $\log\tau$ across a band of lags (variogram of $\log D$), or the analogous slope of $\log\Tr e^{-t\mathcal L}$ on $\log t$ (heat-trace channel). Both are of the de Haan log-slope form
+\begin{equation}
+\widehat{\kappa}(t)=\frac{1}{\log x}\,\log\frac{U(tx)}{U(t)} .
+\label{eq:slope}
+\end{equation}
+Substituting \eqref{eq:dehaan}: $\dfrac{U(tx)}{U(t)}=x^{\kappa}\bigl(1+A(t)\,\tfrac{x^{\varrho}-1}{\varrho}+o(A(t))\bigr)$, whence, expanding $\log(1+\cdot)$,
+\begin{equation}
+\widehat{\kappa}(t)-\kappa=\frac{A(t)}{\log x}\,\frac{x^{\varrho}-1}{\varrho}+o\!\bigl(A(t)\bigr).
+\label{eq:bias}
+\end{equation}
+The bias of a slope read at lag $t$ is therefore of order $A(t)$, and the rate at which it vanishes is that
+of $|A|$, regularly varying with index $\varrho$: more negative $\varrho$ gives faster vanishing, and
+$\varrho=0$ (logarithmic $\ell$) gives the slowest. Two consequences must be stated. First, \emph{no universal
+$N^{-1/2}$ rate is claimed}: this bias is a deterministic remainder whose rate depends on $\varrho$, and
+Monte-Carlo sampling error is a separate, additive contribution. Second, on a finite graph $t$ cannot exceed
+the order of $\lambda_2^{-\beta}$, so the bias does not vanish with longer samples alone; the graph must also
+grow. The sign of the bias is that of $A$ and is not fixed by the theory. In the simulations of the main text
+it is downward (in-window slope $0.72$). Thus regular variation preserves the exponent of \eqref{eq:H} exactly and bounds the estimator's departure by a second-order remainder. $\blacksquare$
+
+\section{Proof of Theorems~\ref{thm:ident} (identification) and \ref{thm:impossible} (impossibility)}
+\label{app:impossible}
+
+\emph{(i) The graph operator.} Let $G=(V,E)$, $|V|=N$, with weighted adjacency $W\succeq0$ and degrees
+$D=\operatorname{diag}(W\mathbf 1)$. The normalized Laplacian $\mathcal L=I-D^{-1/2}WD^{-1/2}$ is
+symmetric PSD with eigenpairs $(\lambda_k,u_k)$, $0=\lambda_1\le\cdots\le\lambda_N\le2$ and orthonormal
+$u_k$. The spectral dimension $d_s$ is the infrared exponent of the density of states,
+$\rho(\lambda)\propto\lambda^{d_s/2-1}$ as $\lambda\downarrow0$ (equivalently the heat trace
+$\Tr e^{-t\mathcal L}\sim c\,t^{-d_s/2}$).
+
+\emph{(ii) The exact stationary covariance operator.} Each mode is an independent OU process
+$dY_k=-\lambda_k^{\beta}Y_k\,dt+\sigma\lambda_k^{\gamma}\,dW_k$ with stationary variance
+$v_k=\tfrac{\sigma^{2}}{2}\lambda_k^{\,2\gamma-\beta}$ (Appendix~\ref{app:diag}). The cross-sectional
+field $X(t)=\sum_k Y_k(t)u_k$ has stationary covariance operator
+\begin{equation}
+\Sig_X=\sum_{k}v_k\,u_ku_k^{\top}=\frac{\sigma^{2}}{2}\sum_{k}\lambda_k^{\,s}\,u_ku_k^{\top}
+=\frac{\sigma^{2}}{2}\,\mathcal L^{\,s}\big|_{\lambda>0},\qquad s:=2\gamma-\beta,
+\label{eq:SigX}
+\end{equation}
+a function of the graph operator $\mathcal L$ and the single exponent $s$ \emph{only} (the constant mode
+$\lambda_1=0$ has $\lambda_1^{\beta}=0$, no mean reversion, and carries no stationary variance; it is
+excluded throughout, consistent with working on de-meaned returns).
+
+\emph{(iii) The covariance-functional class.} Let $\mathcal C$ be any measurable functional of the
+contemporaneous covariance operator---the spectrum $\{v_k\}$, the eigenvectors $\{u_k\}$, PCA loadings and variance
+shares, factor counts obtained by thresholding eigenvalues, residual-diagonality or
+sphericity statistics, RMT-cleaned spectra, etc. By \eqref{eq:SigX} every $\mathcal C(\Sig_X)$ depends on
+the dynamics $(\beta,\gamma)$ \emph{exclusively through $s$}.
+
+\emph{(iv) Population vs sample (ergodicity).} The claim of indistinguishability is at the ensemble
+level: $\Sig_X$ in \eqref{eq:SigX} is the \emph{true} stationary covariance, and it is the population
+object every second-moment method targets. We make the consistency of the empirical covariance precise so
+that the impossibility cannot be dismissed as a finite-sample power deficiency. Assume the
+\emph{regularity conditions}:
+\begin{itemize}
+\item[(C1)] each modal coordinate $Y_k$ is started in its stationary law, so $X(t)$ is a strictly
+stationary $\reals^{N}$-valued process;
+\item[(C2)] $X$ is geometrically $\alpha$-mixing with mixing coefficients $\alpha(m)$ satisfying
+$\sum_{m\ge0}\alpha(m)<\infty$;
+\item[(C3)] $\E\,X_i^4<\infty$ for every coordinate $i$ (equivalently $\E\,Y_k^4<\infty$ for all $k$).
+\end{itemize}
+For the modal model these hold automatically on the validity window: each $Y_k$ is a stationary,
+Gaussian OU process, hence $\beta$-mixing (therefore $\alpha$-mixing) with coefficients decaying
+geometrically, $\alpha_k(m)\le C\,e^{-c\,\lambda_k^{\beta} m}$, so $\sum_m\alpha(m)<\infty$ by (C2); and a
+stationary Gaussian process has finite moments of all orders, giving (C3) with
+$\E\,Y_k^4=3v_k^2<\infty$ (Isserlis). Forming the entrywise time average over a length-$T$ path,
+\begin{equation}
+\big(\widehat\Sig_X\big)_{ij}=\frac{1}{T}\int_0^{T}X_i(t)\,X_j(t)\,dt ,
+\label{eq:Sighat}
+\end{equation}
+the products $X_iX_j$ are stationary, $\alpha$-mixing with the same summable coefficients and finite
+second moment by (C3) (Cauchy--Schwarz on the fourth moments). The ergodic theorem for stationary,
+summably-mixing sequences then applies coordinatewise, giving
+\begin{equation}
+\big(\widehat\Sig_X\big)_{ij}\xrightarrow{\;\text{a.s.}\;}\E\!\left[X_iX_j\right]=\big(\Sig_X\big)_{ij}
+\qquad(T\to\infty),\qquad i,j=1,\dots,N .
+\label{eq:ergodic}
+\end{equation}
+As $N$ is fixed, entrywise a.s.\ convergence is convergence in operator norm,
+$\widehat\Sig_X\to\Sig_X$ a.s. Consequently \emph{every} consistent covariance estimator inherits the
+$s$-only dependence of \eqref{eq:SigX} in the limit: two members of the family below induce identical
+$\Sig_X$, hence identical almost-sure limits of $\widehat\Sig_X$, and no covariance functional can
+separate them \emph{even with unbounded data}. The blind spot is a population fact, not a power deficit.
+
+\emph{(v) The one-parameter family.} Fix the graph (hence $d_s$), the noise scale $\sigma$, and
+$s=2\gamma-\beta=:s_0$. Parametrize by $\theta:=\gamma$, with $\beta(\theta)=2\theta-s_0$. By
+\eqref{eq:SigX}, $\Sig_X(\theta)=\tfrac{\sigma^{2}}{2}\mathcal L^{\,s_0}$ is \emph{constant in $\theta$}:
+identical eigenvalues, eigenvectors, and therefore identical values of every $\mathcal C$. With (iv) this
+proves Theorem~\ref{thm:impossible}: covariance methods cannot distinguish the members, in population or in
+the large-sample limit.
+
+\emph{(vi) Monotonicity of $H(\theta)$.} By Theorem~\ref{thm:law}, with $\beta(\theta)=2\theta-s_0$ so
+that the denominator normalizes to $4\beta(\theta)=8\theta-4s_0$,
+\begin{equation}
+H(\theta)=1-\frac{d_s+8\theta}{4\beta(\theta)}=1-\frac{d_s+8\theta}{8\theta-4s_0}
+=\frac{(8\theta-4s_0)-(d_s+8\theta)}{8\theta-4s_0}
+=\frac{-(4s_0+d_s)}{8\theta-4s_0}.
+\label{eq:Htheta}
+\end{equation}
+Differentiating the last quotient explicitly (numerator $-(4s_0+d_s)$ constant in $\theta$, denominator
+$8\theta-4s_0$ with derivative $8$),
+\begin{equation}
+\frac{dH}{d\theta}=-\,\big(4s_0+d_s\big)\cdot\frac{d}{d\theta}\big(8\theta-4s_0\big)^{-1}
+=-\,\big(4s_0+d_s\big)\cdot\frac{-8}{(8\theta-4s_0)^{2}}
+=\frac{8\,(4s_0+d_s)}{(8\theta-4s_0)^{2}}\neq0\ \ \text{whenever } 4s_0+d_s\neq0 .
+\label{eq:dH}
+\end{equation}
+Thus $H$ is strictly monotone, hence injective, along the locus: identical covariance, genuinely
+different roughness. The roughness coordinate separates exactly what the covariance cannot.
+
+\emph{(vii) The validity window, made explicit.} The construction is asserted only on
+\[
+\Theta_{\mathrm{valid}}=\big\{\theta:\ \beta(\theta)>0,\ \ 0<H(\theta)<\tfrac12\big\},
+\]
+where \eqref{eq:H} holds and $H$ is the true dispersion roughness; outside it the exponent is pinned at an
+edge of the window (Theorem~\ref{thm:law}), so no claim is made. We solve the defining inequalities
+in closed form. First,
+\begin{equation}
+\beta(\theta)=2\theta-s_0>0\iff\theta>\tfrac{s_0}{2},
+\label{eq:betapos}
+\end{equation}
+which also makes the denominator $8\theta-4s_0=4\beta(\theta)>0$ in \eqref{eq:Htheta}. With the
+denominator positive, the form $H(\theta)=-(4s_0+d_s)/(8\theta-4s_0)$ gives
+\begin{align}
+H(\theta)>0 &\iff -(4s_0+d_s)>0 \iff 4s_0+d_s<0,
+\label{eq:Hpos}\\[2pt]
+H(\theta)<\tfrac12 &\iff -(4s_0+d_s)<\tfrac12\,(8\theta-4s_0)
+\iff -8s_0-2d_s<8\theta-4s_0
+\iff \theta>-\tfrac{s_0}{2}-\tfrac{d_s}{4}.
+\label{eq:Hhalf}
+\end{align}
+Hence $\Theta_{\mathrm{valid}}$ is nonempty exactly when the \emph{level} condition $4s_0+d_s<0$ holds,
+and then it is the open half-line
+\begin{equation}
+\Theta_{\mathrm{valid}}=\Big(\,-\tfrac{s_0}{2}-\tfrac{d_s}{4},\ \infty\,\Big),
+\label{eq:Thetaint}
+\end{equation}
+because $4s_0+d_s<0$ forces $-\tfrac{d_s}{4}>s_0$, so the lower bound
+$-\tfrac{s_0}{2}-\tfrac{d_s}{4}>-\tfrac{s_0}{2}+s_0=\tfrac{s_0}{2}$ dominates the constraint
+\eqref{eq:betapos}; the remaining inequality \eqref{eq:Hhalf} is binding. On this interval $H$ decreases
+monotonically from $H\to\tfrac12^{-}$ at the left endpoint to $H\to0^{+}$ as $\theta\to\infty$
+(consistent with $dH/d\theta=8(4s_0+d_s)/(8\theta-4s_0)^2<0$ from \eqref{eq:dH} under $4s_0+d_s<0$).
+Thus $\Theta_{\mathrm{valid}}$ is a nonempty open interval whenever $4s_0+d_s\neq0$ \emph{and} the slice
+sits on the admissible side $4s_0+d_s<0$; the excluded case $4s_0+d_s=0$ collapses $H\equiv0$ and
+$dH/d\theta\equiv0$, where the law degenerates and no separation is claimed.
+
+\emph{The ring $G=C_N$, with $d_s=1$ derived.} For the cycle the combinatorial normalized-Laplacian
+eigenvalues are $\lambda_k=2-2\cos(2\pi k/N)$, $k=0,\dots,N-1$ (the normalization is immaterial here
+because $C_N$ is regular, $D=2I$, so $\mathcal L$ and the combinatorial $L$ differ only by the scalar
+$\tfrac12$, which leaves the infrared exponent unchanged). Expanding for small $k$,
+\begin{equation}
+\lambda_k=2-2\cos\!\Big(\tfrac{2\pi k}{N}\Big)=\Big(\tfrac{2\pi k}{N}\Big)^{2}+O\!\Big(\big(\tfrac{k}{N}\big)^{4}\Big)
+\sim\Big(\tfrac{2\pi k}{N}\Big)^{2}\quad(k\ll N),
+\label{eq:ring}
+\end{equation}
+so the integrated density of states is
+\[
+\#\{k:\lambda_k\le\lambda\}\sim 2\cdot\frac{N}{2\pi}\,\lambda^{1/2}\propto\lambda^{1/2},
+\]
+the factor $2$ counting the $\pm k$ pair at each frequency. Differentiating, the density of states
+satisfies $\rho(\lambda)\propto\lambda^{1/2-1}=\lambda^{-1/2}$. Matching to $\rho(\lambda)\propto
+\lambda^{d_s/2-1}$ gives $d_s/2-1=-1/2$, i.e.
+\[
+\boxed{\,d_s=1\,}\qquad\text{for } G=C_N .
+\]
+Take $N=256$ and a covariance-shape slice with $s_0<-\tfrac14$ (so $4s_0+d_s=4s_0+1<0$, satisfying the
+level condition); $\Theta_{\mathrm{valid}}=(-\tfrac{s_0}{2}-\tfrac14,\infty)$ is then a nonempty open
+interval. Sweeping $\theta$ across it produces the four distinct in-window roughness values
+$H\in\{0.23,0.18,0.15,0.13\}$ (Figure~\ref{fig:ident}, top): all lie strictly inside $(0,\tfrac12)$ and
+are decreasing in $\theta$, exactly as \eqref{eq:Htheta}--\eqref{eq:dH} require, so they constitute a
+legitimate slice of a single $s_0$-level family with a frozen, analytically invariant covariance
+spectrum.
+
+\emph{(viii) Identification (Theorem~\ref{thm:ident}), the constructive converse.} The observable triple
+is $(d_s,\,s,\,H)$ with $s=2\gamma-\beta$ and $H$ from \eqref{eq:H}. Solving the two equations on the
+window (where $H\neq0$):
+\begin{equation}
+\gamma=-\,\frac{d_s+4(1-H)\,s}{8H},\qquad \beta=2\gamma-s ,
+\label{eq:identmap}
+\end{equation}
+a unique $(\beta,\gamma)$ for each admissible $(d_s,s,H)$. We verify by direct substitution that
+\eqref{eq:identmap} inverts \eqref{eq:H}. From \eqref{eq:identmap},
+\[
+8\gamma=-\frac{d_s+4(1-H)s}{H},
+\]
+so the numerator and denominator of the ratio in \eqref{eq:H} are
+\begin{align}
+d_s+8\gamma
+&=d_s-\frac{d_s+4(1-H)s}{H}
+=\frac{Hd_s-d_s-4(1-H)s}{H}
+=\frac{-(1-H)\,(d_s+4s)}{H},
+\label{eq:num}\\[3pt]
+4\beta=8\gamma-4s
+&=-\frac{d_s+4(1-H)s}{H}-4s
+=\frac{-d_s-4(1-H)s-4Hs}{H}
+=\frac{-(d_s+4s)}{H},
+\label{eq:den}
+\end{align}
+using $4(1-H)s+4Hs=4s$ in \eqref{eq:den}. Dividing \eqref{eq:num} by \eqref{eq:den} (the common factor
+$-(d_s+4s)/H$ cancels, requiring only $d_s+4s\neq0$, i.e.\ $H\neq0$ by \eqref{eq:den}),
+\[
+\frac{d_s+8\gamma}{4\beta}=1-H
+\quad\Longrightarrow\quad
+1-\frac{d_s+8\gamma}{4\beta}=H,
+\]
+recovering \eqref{eq:H} exactly. Hence $(d_s,s,H)\mapsto(\beta,\gamma)$ is a bijection on
+$\Theta_{\mathrm{valid}}$: the covariance supplies $(d_s,s)$ but not $H$, and roughness supplies the
+missing $H$, completing the identification the contemporaneous covariance cannot. $\blacksquare$
+
+\section{Proof of Proposition~\ref{prop:null}}\label{app:null}
+Both $\hat H$ and $\hat d_s$ are smooth (log--log regression) functionals of block-averaged statistics;
+under $\alpha$-mixing with summable coefficients a CLT for the joint vector holds, and the delta method
+gives joint asymptotic normality, hence $\Zc\Rightarrow N(0,1)$ under correct specification. The
+finite-sample failure of this limit is quantified in \S\ref{sec:infer}. $\blacksquare$
+
+\section{Per-construction robustness and ordinal stability}\label{app:robust}
+The spectral-dimension \emph{level} is stable across the seven graph constructions (mean
+$\hat d_s$ ranging $1.66$ to $2.00$ across \{LW-full, $k$NN, RMT-clean, diffusion,
+partial-corr, MST, scaled-cov\}, per-fold $R^2\ge0.99$), but their cross-sectional rank agreement is
+only moderate (median pairwise Spearman $0.17$). We stress-test the geometry contribution against graph
+construction at two levels of stringency, and then audit the ordinal stability of the flag itself.
+
+\paragraph{Full-block robustness (the headline contrast, rebuilt per construction).}
+Table~\ref{tab:appFfull} is the demanding test: rather than a single coordinate, for
+each construction $X$ we rebuild the \emph{entire} $\hat d_s$-driven consistency block from that
+construction's spectral dimension---the finite-size-corrected prediction $H_{\mathrm{pred}}^{X}=\tfrac12-
+(\hat d_s^{X}-c-a/\sqrt N)/4$, the signed and absolute consistency residuals, and the studentized
+$z^{X}=(\hat H-H_{\mathrm{pred}}^{X})/\widehat\sigma_{\mathrm{null}}$---and add this block to the
+\emph{no-geometry hybrid} (the exact headline baseline), under the identical expanding-window walk-forward
+and ridge predictor. The full block lowers the primary-target fold-MAE for \emph{all seven} constructions,
+by $3.8$--$5.2\%$ (median $+4.4\%$; one-sided cluster-by-fold $p$ from $0.03$ to $0.08$), and the
+heat-trace reference row---which uses the pipeline's primary $\hat d_s$ and the full panel block---reproduces
+the $+5.36\%$ headline. The effect therefore does \emph{not} rest on the choice of graph operator: every
+construction, taken through the whole consistency block, recovers a positive and similarly-sized gain. The
+construction-independent eigenvector and operator-disagreement sub-blocks are held at their panel values, so
+only the $\hat d_s$-driven sub-block varies here; a fully independent per-construction recompute of every
+sub-block needs the raw returns and is folded into the out-of-sample replication
+(\S\ref{sec:replication}).
+
+\begin{table}[!htbp]\centering
+\caption{Full-block graph-construction robustness of the headline contrast. For each construction the
+complete $\hat d_s$-driven consistency block is rebuilt from that construction's spectral dimension and
+added to the no-geometry hybrid (baseline fold-MAE $0.008513$; $75$ folds); the heat-trace reference uses
+the pipeline's primary $\hat d_s$ with the full panel block and reproduces the headline. Gain $=$
+(baseline$-$augmented)/baseline; $p$ is the one-sided cluster-by-fold test of the paired
+per-(fold,sector) improvement. Source: \texttt{analysis/appendixF\_fullblock.py}.}
+\label{tab:appFfull}
+\setlength{\tabcolsep}{4pt}\small
+\begin{tabular}{lcccc}
+\toprule
+Graph construction & full-block fold-MAE & gain (\%) & cluster-fold $p$ & rank-IC$(z^{X},\text{target})$ \\
+\midrule
+minimum spanning tree   & $0.008074$ & $+5.15$ & $0.029$ & $-0.02$ \\
+RMT-cleaned             & $0.008121$ & $+4.61$ & $0.049$ & $+0.19$ \\
+scaled covariance       & $0.008122$ & $+4.59$ & $0.049$ & $+0.02$ \\
+LW-full (heat-trace)    & $0.008138$ & $+4.40$ & $0.058$ & $-0.01$ \\
+diffusion               & $0.008138$ & $+4.40$ & $0.058$ & $-0.01$ \\
+partial correlation     & $0.008144$ & $+4.34$ & $0.058$ & $-0.16$ \\
+$k$NN                   & $0.008187$ & $+3.83$ & $0.081$ & $+0.24$ \\
+\midrule
+\emph{heat-trace reference (full panel block)} & $0.008057$ & $+5.36$ & --- & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Single-coordinate lower bound.} Table~\ref{tab:appF} is the deliberately weaker companion: it
+adds only the \emph{single} operator-implied roughness coordinate $h_X=\tfrac12-\hat d_s^{X}/4$ to a
+geometry-free low-volatility baseline (baseline fold-MAE $0.010255$), under the same protocol. Stripped to
+one coordinate over a minimal baseline, the incremental value \emph{is} construction-dependent, which is
+exactly why the full block above is the fairer robustness test.
+
+\begin{table}[!htbp]\centering
+\caption{Incremental primary-target (next dispersion volatility) fold-MAE of the single operator-implied
+roughness coordinate $h_X=\tfrac12-\hat d_s^{X}/4$ built from each graph construction, added to a
+geometry-free low-volatility baseline (baseline fold-MAE $0.010255$; $75$ folds). Gain $=$
+(baseline$-$augmented)/baseline. Source: \texttt{analysis/appendixF\_constructions.py}.}
+\label{tab:appF}
+\begin{tabular}{lccc}
+\toprule
+Graph construction & $+h_X$ fold-MAE & gain (\%) & rank-IC$(h_X,\text{target})$ \\
+\midrule
+RMT-cleaned             & $0.009572$ & $+6.65$ & $-0.37$ \\
+$k$NN                   & $0.009721$ & $+5.21$ & $-0.35$ \\
+partial correlation     & $0.010231$ & $+0.23$ & $+0.21$ \\
+minimum spanning tree   & $0.010232$ & $+0.22$ & $-0.02$ \\
+LW-full (heat-trace)    & $0.010280$ & $-0.25$ & $-0.09$ \\
+diffusion               & $0.010280$ & $-0.25$ & $-0.09$ \\
+scaled covariance       & $0.010357$ & $-1.00$ & $-0.09$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The incremental value is \emph{construction-dependent}: substantial for the RMT-cleaned and $k$NN graphs
+($+6.7\%$, $+5.2\%$, both with the theory-signed negative rank-IC), small or slightly negative for the
+others (the diffusion construction coincides numerically with LW-full on this panel, hence the identical
+row). Two honest conclusions follow. First, \emph{which} graph operator best exposes the
+dispersion-roughness coordinate is itself an empirical question---precisely why the operator's
+cross-estimator disagreement serves as the abstention trigger of Corollary~\ref{cor:size}, and why the
+headline diagnostic uses the full consistency block rather than a single $\hat d_s$. Second, this
+single-coordinate test is deliberately \emph{weaker} than the headline contrast (the full $13$-feature
+GRT consistency block on the heat-trace $\hat d_s$ over the rich no-geometry hybrid, $+5.4\%$); it
+isolates one coordinate over a minimal baseline and is best read as a lower bound on the geometry block's
+contribution, not as the headline effect re-estimated.
+
+\paragraph{Ordinal stability of $\Zc$.} Because $\Zc$ is read only as an \emph{ordinal} flag
+(Remark~\ref{rem:ordinal}), we audit whether its ordering is stable to modelling choices that do not
+change the question it asks (\texttt{analysis/zcons\_ordinal\_stability.py}; $n=863$ fold--sectors).
+Studentization is not what drives the ordering: ranking fold--sectors by the raw consistency residual
+versus by $\Zc$ agrees almost perfectly (Spearman $0.95$). The \emph{magnitude} ordering, however, is only
+weakly stable across the seven graph constructions (median pairwise Kendall $\tau=0.14$, median
+top-decile-overlap Jaccard $0.19$) and across the finite-size de-biasing (Spearman $0.17$); the
+\emph{signed} ordering is appreciably more stable (median $\tau=0.37$). We do not smooth this over: it is
+the quantitative justification for the two safeguards already in the design---the disagreement-based
+abstention gate (Corollary~\ref{cor:size}) and the rule never to read an individual sector--fold
+$\Zc$---and it is why only the within-construction comparative ordering, taken where the estimators agree,
+is licensed. The flag is robust where it is meant to be used (it does not depend on the spread estimate)
+and deliberately fenced off where it is not (a single absolute value, or a single construction's
+cross-section).
+
+\section{Generative-model and identification-map diagnostics}\label{app:genmodel}
+\emph{Generative-model adequacy (Theorem~\ref{thm:law}'s null).} For each sector we residualise the
+constituent returns against the daily cross-sectional mean (removing the market mode), form the
+Ledoit--Wolf correlation and its normalised-Laplacian eigenpairs $(\lambda_k,u_k)$, and project
+$Y_k(t)=u_k^{\top}X(t)$, treating each $Y_k$ as a candidate modal coordinate (rolling $504$-day windows
+over the fresh $208$-name panel; $132$ windows, $11$ sectors). Three tests of the modal-OU null:
+(a) \emph{mean reversion}---an $\mathrm{AR}(1)$ fit gives $\hat\phi_k$, and the OU prediction
+$\hat\phi_k=e^{-\lambda_k^{\beta}}$ implies $\log(-\log\hat\phi_k)=\beta\log\lambda_k+\mathrm{const}$;
+the regression has median $R^2=0.07$ with $\hat\beta\approx0.1$ (not the assumed $\beta\!\approx\!1$).
+(b) \emph{innovation scaling}---$\log\widehat{\Var}(\varepsilon_k)$ on $\log\lambda_k$ should have slope
+$2\gamma$; median $R^2=0.06$, $\hat\gamma\approx0$. (c) \emph{independence}---the squared coordinates
+$Y_k^2,Y_j^2$ are significantly correlated for $\approx0.86$ of pairs at low and $\approx0.89$ at high frequency.
+The modal model is thus a tractable idealisation, not a literal data-generating process; it earns its
+place by generating the scaling law \eqref{eq:H} and the indistinguishability structure
+(Theorem~\ref{thm:impossible}, Proposition~\ref{prop:genimposs}), both of which are independent of its
+literal fit. (\texttt{analysis/model\_diagnostics.py}.)
+
+\paragraph{General map vs.\ canonical slice.}\label{app:slicemap}
+Theorem~\ref{thm:ident} recovers the full $(\beta,\gamma)$ from the observable triple, so one could
+replace the canonical-slice prediction $H_{\mathrm{pred}}=\tfrac12-\hat d_s/4$ with a per-fold
+\emph{specific-slice} prediction from the inverted exponents. We test whether this helps out of sample
+(same script): on each train window we estimate $(\hat d_s,\hat s,\hat H)$, invert \eqref{eq:identmap} to
+$(\hat\beta,\hat\gamma)$, and predict the \emph{next} window's roughness, against the canonical slice. The
+inversion divides by $\hat H$ and is ill-conditioned exactly in the empirically dominant rough regime
+($\hat H\approx0.05$): only a handful of folds clear the $\hat H>0.10$ conditioning threshold, and for
+those the recovered exponents are unstable (median $\hat\beta\approx-4.4$, outside the admissible
+$\beta>0$) and the specific-slice roughness forecast carries mean absolute error $0.090$ against the
+canonical slice's $0.024$---about four times worse, and worse on every such fold. This is the empirical
+content of the identifiability-versus-stability trade-off of \S\ref{sec:infer}: the general map is the
+right object in population but injects ruinous variance at finite sample in the regime that matters, which
+is why the diagnostic is built on the low-variance canonical slice. We report it as a clean negative
+result for the ``advanced'' map and as corroboration of the conditioning argument for the ``basic''
+slice---the out-of-sample race is over only the four folds that clear the threshold, so it supports the
+conditioning argument rather than being independently decisive.
+
+\section{Numbers ledger and reproduction}\label{app:repro}
+Every empirical number above is emitted by the released harness and analysis scripts and verified
+against its source field; see the accompanying \texttt{numbers\_ledger.tsv} ($13$ headline values, all
+matched) and \texttt{paper/referee\_report.md}. The headline horse-race is reproduced by
+\texttt{evaluate\_panel.py} on the released panel; the finite-sample calibration, cluster/bootstrap
+inference, and estimator battery by \texttt{size\_calibration.py}, \texttt{inference\_primary.py}, and
+\texttt{robustness\_estimators.py}; the full-block graph-construction robustness
+(Table~\ref{tab:appFfull}) by \texttt{appendixF\_fullblock.py}; and the $\Zc$ ordinal-stability audit by
+\texttt{zcons\_ordinal\_stability.py}; the simulation calibration (Table~\ref{tab:calib}) by
+\texttt{calibrate\_zcons.py}; the consensus $\hat d_s$ split by \texttt{consensus\_ds.py}; and the
+generative-model and slice-vs-map diagnostics (Appendix~\ref{app:genmodel}) by
+\texttt{model\_diagnostics.py} (all in \texttt{analysis/}). The two out-of-sample replications
+(\S\ref{sec:replication}, Table~\ref{tab:repl}) are reproduced end-to-end---fresh-universe data build,
+frozen-pipeline run, and mechanical verdict---by the scripts in \texttt{replication/} (U.S.\ rung~(a) and
+European rung~(b)).
+
+\section*{Use of AI tools}
+The author used AI tools under their direction in conducting the research and preparing this
+manuscript. The author takes responsibility for the work and its conclusions.
+
+%=====================================================================
+\begin{thebibliography}{99}
+\small
+\bibitem[Aitken(1935)]{aitken1935} Aitken, A.~C. (1935). On least squares and linear combination of
+observations. \textit{Proc.\ Roy.\ Soc.\ Edinburgh} 55, 42--48.
+\bibitem[Bai and Ng(2002)]{baing2002} Bai, J. and Ng, S. (2002). Determining the number of factors in
+approximate factor models. \textit{Econometrica} 70(1), 191--221.
+\bibitem[Cameron, Gelbach and Miller(2011)]{cgm2011} Cameron, A.~C., Gelbach, J.~B. and Miller, D.~L.
+(2011). Robust inference with multiway clustering. \textit{J.\ Bus.\ Econ.\ Statist.} 29(2), 238--249.
+\bibitem[Gatheral, Jaisson and Rosenbaum(2018)]{gjr2018} Gatheral, J., Jaisson, T. and Rosenbaum, M.
+(2018). Volatility is rough. \textit{Quant.\ Finance} 18(6), 933--949.
+\bibitem[Künsch(1989)]{kunsch1989} Künsch, H.~R. (1989). The jackknife and the bootstrap for general
+stationary observations. \textit{Ann.\ Statist.} 17(3), 1217--1241.
+\bibitem[Ledoit and Wolf(2004)]{lw2004} Ledoit, O. and Wolf, M. (2004). A well-conditioned estimator
+for large-dimensional covariance matrices. \textit{J.\ Multivariate Anal.} 88(2), 365--411.
+\bibitem[Lehmann and Romano(2005)]{lr2005} Lehmann, E.~L. and Romano, J.~P. (2005). \textit{Testing
+Statistical Hypotheses}, 3rd ed. Springer.
+\bibitem[Politis and Romano(1994)]{pr1994} Politis, D.~N. and Romano, J.~P. (1994). The stationary
+bootstrap. \textit{J.\ Amer.\ Statist.\ Assoc.} 89(428), 1303--1313.
+\bibitem[Romano and Wolf(2005)]{rw2005} Romano, J.~P. and Wolf, M. (2005). Stepwise multiple testing as
+formalized data snooping. \textit{Econometrica} 73(4), 1237--1282.
+\end{thebibliography}
+
+\end{document}

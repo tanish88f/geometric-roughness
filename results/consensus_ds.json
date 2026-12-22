@@ -1,0 +1,71 @@
+{
+  "ds_iqr_median": 0.13637539859989278,
+  "ds_iqr_p90": 0.18084284610503973,
+  "frac_iqr_below_0.3": 1.0,
+  "all": {
+    "subset": "all",
+    "n_obs": 778,
+    "n_folds": 75,
+    "hybrid_fold_mae": 0.008057045504399292,
+    "no_grt_fold_mae": 0.008526337564381363,
+    "gain_pct": 5.5040286223539985,
+    "cluster_fold_t": 1.9753898674468164,
+    "cluster_fold_p": 0.02597678300585909,
+    "n_clusters": 75
+  },
+  "tight_half": {
+    "subset": "tight half (IQR<=med)",
+    "n_obs": 409,
+    "n_folds": 75,
+    "hybrid_fold_mae": 0.008152276935406304,
+    "no_grt_fold_mae": 0.008458745676858944,
+    "gain_pct": 3.623099135029712,
+    "cluster_fold_t": 0.44672607749896526,
+    "cluster_fold_p": 0.32818875945812914,
+    "n_clusters": 75
+  },
+  "loose_half": {
+    "subset": "loose half (IQR>med)",
+    "n_obs": 369,
+    "n_folds": 75,
+    "hybrid_fold_mae": 0.00783390082020339,
+    "no_grt_fold_mae": 0.008486062288933609,
+    "gain_pct": 7.685089344449899,
+    "cluster_fold_t": 2.9575642758661718,
+    "cluster_fold_p": 0.0020801493262981225,
+    "n_clusters": 75
+  },
+  "T1_tight": {
+    "subset": "T1 tightest",
+    "n_obs": 272,
+    "n_folds": 72,
+    "hybrid_fold_mae": 0.008837332150883934,
+    "no_grt_fold_mae": 0.008797873658021142,
+    "gain_pct": -0.4485003353829315,
+    "cluster_fold_t": -0.20539012106683827,
+    "cluster_fold_p": 0.581072461963227,
+    "n_clusters": 72
+  },
+  "T2_mid": {
+    "subset": "T2 mid",
+    "n_obs": 262,
+    "n_folds": 72,
+    "hybrid_fold_mae": 0.008109544325615928,
+    "no_grt_fold_mae": 0.008349211699317991,
+    "gain_pct": 2.8705389482655037,
+    "cluster_fold_t": 1.85515305802049,
+    "cluster_fold_p": 0.033863005103277125,
+    "n_clusters": 72
+  },
+  "T3_loose": {
+    "subset": "T3 loosest",
+    "n_obs": 244,
+    "n_folds": 72,
+    "hybrid_fold_mae": 0.007814935385069157,
+    "no_grt_fold_mae": 0.008314077619880305,
+    "gain_pct": 6.003579201830127,
+    "cluster_fold_t": 2.616955127468916,
+    "cluster_fold_p": 0.005416678530287118,
+    "n_clusters": 72
+  }
+}

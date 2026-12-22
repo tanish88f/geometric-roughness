@@ -1,0 +1,42 @@
+{
+  "quick_20_sectors": {
+    "factor": {
+      "n": 20,
+      "ic_impliedH_vs_Hobs": -0.13985,
+      "p_impliedH": 0.556494,
+      "Z_mean": 3.937179,
+      "Z_std": 2.278388,
+      "ic_Z_vs_nextdispvol": 0.109774,
+      "p_permutation": 0.636
+    },
+    "geometric": {
+      "n": 20,
+      "ic_impliedH_vs_Hobs": -0.652632,
+      "p_impliedH": 0.001814,
+      "Z_mean": 6.150044,
+      "Z_std": 2.981233,
+      "ic_Z_vs_nextdispvol": 0.333835,
+      "p_permutation": 0.1615
+    }
+  },
+  "full_40_sectors": {
+    "factor": {
+      "n": 40,
+      "ic_impliedH_vs_Hobs": -0.20075,
+      "p_impliedH": 0.214204,
+      "Z_mean": 4.065173,
+      "Z_std": 2.302258,
+      "ic_Z_vs_nextdispvol": 0.216323,
+      "p_permutation": 0.1795
+    },
+    "geometric": {
+      "n": 40,
+      "ic_impliedH_vs_Hobs": -0.708818,
+      "p_impliedH": 0.0,
+      "Z_mean": 5.82332,
+      "Z_std": 2.728425,
+      "ic_Z_vs_nextdispvol": 0.522702,
+      "p_permutation": 0.0005
+    }
+  }
+}

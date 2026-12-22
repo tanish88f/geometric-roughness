@@ -1,0 +1,72 @@
+{
+  "baseline_no_geometry_hybrid_fold_mae": 0.008513070180517194,
+  "heat_trace_reference_fold_mae": 0.008057045504399288,
+  "heat_trace_reference_gain_pct": 5.356759270721775,
+  "n_folds": 75,
+  "per_construction": [
+    {
+      "construction": "minimum spanning tree",
+      "key": "ds_MST",
+      "fold_mae": 0.008074280633185089,
+      "gain_pct": 5.15430435821272,
+      "cluster_fold_t": 1.9217169184624727,
+      "cluster_fold_p": 0.029246037882026996,
+      "rank_ic_z_target": -0.023622309509236085
+    },
+    {
+      "construction": "RMT-cleaned",
+      "key": "ds_RMT_clean",
+      "fold_mae": 0.008120727891827724,
+      "gain_pct": 4.608704972118934,
+      "cluster_fold_t": 1.676688427785256,
+      "cluster_fold_p": 0.04891167435156106,
+      "rank_ic_z_target": 0.19063172407983445
+    },
+    {
+      "construction": "scaled covariance",
+      "key": "ds_Cov_scaled",
+      "fold_mae": 0.008121964456123005,
+      "gain_pct": 4.59417949225022,
+      "cluster_fold_t": 1.6760274703999476,
+      "cluster_fold_p": 0.048976627821908224,
+      "rank_ic_z_target": 0.01486944885808452
+    },
+    {
+      "construction": "LW-full (heat-trace)",
+      "key": "ds_C_full",
+      "fold_mae": 0.008138232064305046,
+      "gain_pct": 4.403089699295485,
+      "cluster_fold_t": 1.5871802445282979,
+      "cluster_fold_p": 0.05836794980394425,
+      "rank_ic_z_target": -0.010221926934018246
+    },
+    {
+      "construction": "diffusion",
+      "key": "ds_Diffusion",
+      "fold_mae": 0.008138232064336694,
+      "gain_pct": 4.403089698923724,
+      "cluster_fold_t": 1.5871802443483132,
+      "cluster_fold_p": 0.058367949824337656,
+      "rank_ic_z_target": -0.010221926934018246
+    },
+    {
+      "construction": "partial correlation",
+      "key": "ds_PartialCorr",
+      "fold_mae": 0.008143904601017282,
+      "gain_pct": 4.336456433130038,
+      "cluster_fold_t": 1.5868726072614994,
+      "cluster_fold_p": 0.05840281539253291,
+      "rank_ic_z_target": -0.1548189742909573
+    },
+    {
+      "construction": "kNN",
+      "key": "ds_C_kNN",
+      "fold_mae": 0.008186754429709049,
+      "gain_pct": 3.8331147739735982,
+      "cluster_fold_t": 1.4125959043589151,
+      "cluster_fold_p": 0.08098330320033838,
+      "rank_ic_z_target": 0.2426070035132874
+    }
+  ],
+  "note": "full consistency block rebuilt per construction over the no-geometry hybrid; eigenvector/operator sub-blocks construction-independent in frozen panel."
+}
