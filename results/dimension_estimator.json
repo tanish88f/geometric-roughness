@@ -1,0 +1,88 @@
+{
+ "days": 504,
+ "seeds": 20,
+ "beta": 1.0,
+ "H": 0.15,
+ "rows": [
+  {
+   "case": "lattice, dimension 1",
+   "nodes": 216,
+   "true_dimension": 1,
+   "from_true_graph": 1.099,
+   "from_returns": {
+    "median": 2.045,
+    "min": 2.017,
+    "max": 2.089
+   },
+   "kappa": {
+    "median": 1.41,
+    "min": 1.364,
+    "max": 1.51
+   }
+  },
+  {
+   "case": "lattice, dimension 2",
+   "nodes": 225,
+   "true_dimension": 2,
+   "from_true_graph": 2.514,
+   "from_returns": {
+    "median": 2.014,
+    "min": 1.99,
+    "max": 2.041
+   },
+   "kappa": {
+    "median": 1.368,
+    "min": 1.332,
+    "max": 1.439
+   }
+  },
+  {
+   "case": "lattice, dimension 3",
+   "nodes": 216,
+   "true_dimension": 3,
+   "from_true_graph": 1.651,
+   "from_returns": {
+    "median": 1.962,
+    "min": 1.948,
+    "max": 1.973
+   },
+   "kappa": {
+    "median": 1.293,
+    "min": 1.274,
+    "max": 1.321
+   }
+  },
+  {
+   "case": "one common factor",
+   "nodes": 216,
+   "true_dimension": null,
+   "from_true_graph": null,
+   "from_returns": {
+    "median": 2.004,
+    "min": 1.995,
+    "max": 2.018
+   },
+   "kappa": {
+    "median": 1.154,
+    "min": 1.103,
+    "max": 1.203
+   }
+  },
+  {
+   "case": "three common factors",
+   "nodes": 216,
+   "true_dimension": null,
+   "from_true_graph": null,
+   "from_returns": {
+    "median": 2.084,
+    "min": 2.075,
+    "max": 2.109
+   },
+   "kappa": {
+    "median": 1.469,
+    "min": 1.436,
+    "max": 1.524
+   }
+  }
+ ]
+}

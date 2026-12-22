@@ -1,8 +1,9 @@
-#!/usr/bin/env python3
-"""Phase-6 finite-sample SIZE/calibration of the consistency residual, from the author's own
-synthetic validation (n=37 correctly-specified modal-OU configs). z = (H_meas - H_true)/SE under the
-null; empirical size = P(|z|>q). Reports both SE estimators and the variance inflation needed for
-nominal size. This is the honest calibration audit the paper needs."""
+"""Coverage and size of the roughness estimate on 37 simulated systems whose exponent is known.
+
+Reads data/synthetic_validation.csv and compares (measured H - true H) / standard error with a normal
+distribution, for two standard errors. Run: python analysis/size_calibration.py
+Writes results/size_calibration.json.
+"""
 import csv, json, math, os, numpy as np
 from scipy import stats
 _AD = os.path.dirname(os.path.abspath(__file__)); _ROOT = os.path.abspath(os.path.join(_AD, "..")); _RES = os.path.join(_AD, "..", "results"); os.makedirs(_RES, exist_ok=True)

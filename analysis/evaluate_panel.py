@@ -1,33 +1,18 @@
 #!/usr/bin/env python3
-"""
-evaluate_panel.py
-=================
-Self-contained empirical evaluation for the GRT paper. Reads a feature panel CSV
-(one row per sector per fold, e.g. panel_features_zcons.csv) and reproduces the
-full walk-forward horse-race, paired significance tests and the cross-target table -- WITHOUT importing the v27 engine.
+"""Walk-forward forecast comparison on a panel of sector statistics.
 
-Why this exists: the v27 prediction loop (walk_forward_predictions) is sensitive to
-which exact copy of the engine is on disk (an older grt_v27_hybrid_breakthrough.py
-lacks the duplicate-column guards in grt_v27_hybrid_breakthrough_FIXED.py and raises
-"only length-1 arrays can be converted to Python scalars"). This harness re-implements
-the same evaluation semantics in one file with only numpy/pandas/scikit-learn/scipy,
-so the empirical results are reproducible regardless of engine version.
+Each row of the panel describes one sector over a 504-day window and carries targets measured over the
+following 252 days. Forecast dates are 42 days apart, so the targets of the six most recent earlier rows
+end AFTER the current forecast date. By default a model is trained only on rows whose target period has
+ended (labels="known"). Versions of this project up to 3.1 trained on every earlier row
+(labels="overlapping"), which lets the model see part of the period it is asked to forecast. That option
+is kept so that the old numbers can be reproduced.
 
-Metrics match v27 exactly: pooled MAE and RMSE, fold-level mean MAE, Spearman rank-IC
-per fold, one-sided paired t-test and Wilcoxon on fold-level MAE differences.
+    python analysis/evaluate_panel.py --panel data/panel_us.csv --outdir results/repro
+    python analysis/evaluate_panel.py --panel data/panel_us.csv --outdir results/repro_v3 --labels overlapping
 
-USAGE
------
-    python evaluate_panel.py --panel panel_features_zcons.csv
-    python evaluate_panel.py --panel panel_features_zcons.csv --primary-target next_disp_vol \
-        --min-train-folds 8 --model ridge --outdir empirical_results
-
-Outputs (in --outdir):
-    summary.csv                  full horse-race (every feature set x target)
-    paired_tests_hybrid.csv      hybrid vs every other feature set, per target
-    paired_tests_zcons.csv       lowvol_plus_zcons vs lowvol and vs raw residual
-    all_targets_hybrid.csv       hybrid vs hybrid_no_grt MAE across all targets
-    predictions.csv              row-level predictions (for any further analysis)
+Writes summary.csv (every feature set and target), all_targets_hybrid.csv (full model against the model
+without the geometry block) and predictions.csv.
 """
 
 from __future__ import annotations
@@ -95,8 +80,25 @@ def _finite_cols(df, cols):
     return out
 
 
-def walk_forward(panel, feature_sets, targets, min_train_folds, model_kind, alphas):
+def usable_folds(panel, fold, labels="known"):
+    """Earlier folds a model may train on at the forecast date of `fold`.
+
+    labels: "known" (target period has ended), "overlapping" (every earlier fold), or "recent" (the most
+    recent earlier folds, as many as "known" allows; a control with the same amount of training data).
+    """
+    info = panel.groupby("fold_id")[["train_end", "target_end"]].first().astype(str)
+    earlier = info[info.index < fold]
+    known = earlier[earlier["target_end"] <= info.loc[fold, "train_end"]]
+    if labels == "known":
+        earlier = known
+    elif labels == "recent":
+        earlier = earlier.sort_index().tail(len(known))
+    return set(earlier.index)
+
+
+def walk_forward(panel, feature_sets, targets, min_train_folds, model_kind, alphas, labels="known"):
     preds = []
+    usable = {f: usable_folds(panel, f, labels) for f in panel["fold_id"].unique()}
     folds = sorted(panel["fold_id"].unique())
     for target in targets:
         if target not in panel.columns:
@@ -106,10 +108,10 @@ def walk_forward(panel, feature_sets, targets, min_train_folds, model_kind, alph
             if not feats:
                 continue
             for fold in folds:
-                tr_mask = panel["fold_id"] < fold
-                te_mask = panel["fold_id"] == fold
-                if panel.loc[tr_mask, "fold_id"].nunique() < min_train_folds:
+                if len(usable[fold]) < min_train_folds:
                     continue
+                tr_mask = panel["fold_id"].isin(usable[fold])
+                te_mask = panel["fold_id"] == fold
                 cols = list(dict.fromkeys(feats + [target, "sec", "fold_id", "train_end", "target_end", "next_ret"]))
                 cols = [c for c in cols if c in panel.columns]
                 tr = panel.loc[tr_mask, list(dict.fromkeys(feats + [target]))].replace([np.inf, -np.inf], np.nan).dropna()
@@ -229,6 +231,7 @@ def main():
     ap.add_argument("--min-train-folds", type=int, default=8)
     ap.add_argument("--model", default="ridge", choices=["ridge", "huber"])
     ap.add_argument("--outdir", default="empirical_results")
+    ap.add_argument("--labels", default="known", choices=["known", "overlapping"])
     args = ap.parse_args()
     alphas = (0.01, 0.03, 0.1, 0.3, 1.0, 3.0, 10.0, 30.0, 100.0)
 
@@ -241,7 +244,7 @@ def main():
           f"{panel['sec'].nunique() if 'sec' in panel else '?'} sectors")
     print(f"feature sets: {sorted(fsets)}")
 
-    preds = walk_forward(panel, fsets, TARGETS, args.min_train_folds, args.model, alphas)
+    preds = walk_forward(panel, fsets, TARGETS, args.min_train_folds, args.model, alphas, args.labels)
     preds = add_rule_baselines(panel, preds, args.min_train_folds)
     if preds.empty:
         raise SystemExit("no predictions produced (check min-train-folds vs number of folds)")

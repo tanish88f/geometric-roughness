@@ -1,23 +1,11 @@
-#!/usr/bin/env python3
-"""Fix 2 (generative-model diagnostics) + Fix 5 (canonical slice vs general map), one pass.
+"""Does the modal model describe equity residuals?
 
-Both project the (market-residualized) equity returns of each sector onto the eigenbasis of its residual
-correlation Laplacian, Y_k(t)=u_k^T X(t), and interrogate the modal-OU-on-graph generative model the
-theory assumes. Run on the fresh 208-name US replication panel (replication/returns_log.csv).
-
-FIX 2 -- is the modal-OU model adequate?
-  (a) AR(1)/OU: each Y_k should be AR(1) with phi_k=exp(-lam_k^beta); we estimate beta from
-      log(-log phi_k) ~ log lam_k and report the fit.
-  (b) innovation variance ~ lam_k^{2gamma}: regress log Var(innovation_k) on log lam_k -> gamma.
-  (c) cross-mode independence: corr of squared modal coordinates corr(Y_k^2,Y_j^2); reported separately
-      for low-frequency (small lam) and high-frequency (large lam) mode pairs. Expected: high-frequency
-      modes ~ independent OU, low-frequency modes co-move (macro) -> a precise limitation.
-
-FIX 5 -- does the full identification map beat the canonical (beta,gamma)=(1,1/4) slice?
-  On the train window estimate (d_s, s, H); if H>0.10 (well-conditioned inversion) solve eq:identmap for
-  (beta,gamma); use them to predict the TARGET window roughness, H_spec=1-(d_s_ta+8gamma)/(4beta), vs the
-  canonical H_can=1/2-d_s_ta/4; compare out-of-sample MAE against the realized target roughness.
-All numbers real, from the released returns."""
+Market-adjusted returns of each sector are projected on the eigenvectors of their correlation graph. Three
+implications are checked: reversion rates grow like a power of the eigenvalue, so does the noise, and modes are
+independent. The second part applies the inversion of covariance and roughness to the few dates on which it is
+defined. Needs replication/returns_log.csv, which replication/fetch_replication.py downloads.
+Writes results/generative_diagnostics.json and results/slice_vs_map.json.
+"""
 import os, sys, json
 import numpy as np, pandas as pd
 from scipy import stats
@@ -133,7 +121,7 @@ slice_map = {
 }
 json.dump(slice_map, open(os.path.join(_RES, "slice_vs_map.json"), "w", encoding="utf-8", newline="\n"), indent=2)
 
-print("FIX 2 - generative-model diagnostics (modal-OU on graph), %d windows, %d sectors" % (gen["n_windows"], gen["n_sectors"]))
+print("modal model on %d windows, %d sectors" % (gen["n_windows"], gen["n_sectors"]))
 print(f"  (a) OU AR(1): beta_hat median={gen['beta_hat_median']:.2f} IQR{[round(x,2) for x in gen['beta_hat_iqr']]}  (AR-OU fit R2 med={gen['AR_OU_fit_r2_median']:.2f})")
 print(f"  (b) innovation var ~ lam^2gamma: gamma_hat median={gen['gamma_hat_median']:.2f} IQR{[round(x,2) for x in gen['gamma_hat_iqr']]}  (fit R2 med={gen['gamma_fit_r2_median']:.2f})")
 print(f"  (c) cross-mode dependence (frac sig |corr(Y_k^2,Y_j^2)|): low-freq={gen['crossmode_dep_lowfreq_median']:.2f}  high-freq={gen['crossmode_dep_highfreq_median']:.2f}")

@@ -1,11 +1,9 @@
-#!/usr/bin/env python3
-"""Fix 3 — replication rung (b): geography invariance on European equity sectors.
+"""Download daily prices of European large companies for the third sample.
 
-A curated cross-section of liquid, pre-2010-listed European large caps partitioned into the same 11
-sectors, fetched via yfinance (Xetra/Euronext/LSE/SIX/etc. suffixes), EUR/GBP/CHF-denominated, 2010-2025.
-Same structure as the U.S. panel, different geography. Tickers that fail to download are skipped; sectors
-with <10 survivors are dropped by the pipeline (reported honestly). Writes europe/returns_log.csv and
-europe/sector_map.csv for the frozen v27 pipeline."""
+The list is in data/sector_map_europe.csv. It holds companies that are large today, so it carries survivorship
+bias. Prices are in local currency, 2010 to 2025. Writes europe/returns_log.csv and europe/sector_map.csv, which
+stay out of the repository.
+"""
 import os, sys, time
 import numpy as np, pandas as pd
 

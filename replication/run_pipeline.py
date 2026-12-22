@@ -1,20 +1,12 @@
-#!/usr/bin/env python3
-"""Run the FROZEN v27 pipeline on the replication universe, writing to a replication-only output dir
-so the original frozen panel is never touched.  All hyper-parameters are left at their defaults =
-the US-panel frozen values (train 504, rebal 42, target 252, sub-win 252, cal-step 63, ridge, kNN k=8,
-2-day embargo).  Plotting is disabled (headless / speed)."""
-import os, sys
-_AD = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.abspath(os.path.join(_AD, ".."))
-sys.path.insert(0, os.path.join(_ROOT, "pipeline"))
-import build_panel as m
+"""Build the panel of other U.S. stocks with the settings of the main sample. Run fetch_replication.py first."""
+import sys
+from pathlib import Path
 
-m.OUT = os.path.join(_AD, "v27_out")          # replication-only output dir
-os.makedirs(m.OUT, exist_ok=True)
-m.gen_plots = lambda *a, **k: None            # no plots (headless, faster)
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "pipeline"))
+import build_panel  # noqa: E402
 
-sys.argv = ["run_pipeline",
-            "--returns-csv", os.path.join(_AD, "returns_log.csv"),
-            "--sector-map-csv", os.path.join(_AD, "sector_map.csv")]
-m.main()
-print("OUT_DIR:", m.OUT)
+folder = HERE
+sys.argv = ["build_panel", "--returns-csv", str(folder / "returns_log.csv"), "--sector-map-csv", str(folder / "sector_map.csv"),
+            "--out", str(HERE.parent / "data/panel_us_new.csv")]
+build_panel.main()

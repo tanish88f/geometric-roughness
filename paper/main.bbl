@@ -1,0 +1,86 @@
+\begin{thebibliography}{13}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abi~Jaber and El~Euch(2019)]{abijaber2019}
+Eduardo Abi~Jaber and Omar El~Euch.
+\newblock Multifactor approximation of rough volatility models.
+\newblock \emph{SIAM Journal on Financial Mathematics}, 10\penalty0
+  (2):\penalty0 309--349, 2019.
+
+\bibitem[Aitken(1935)]{aitken1935}
+A.~C. Aitken.
+\newblock On least squares and linear combination of observations.
+\newblock \emph{Proceedings of the Royal Society of Edinburgh}, 55:\penalty0
+  42--48, 1935.
+
+\bibitem[Alexander and Orbach(1982)]{alexander1982}
+S.~Alexander and R.~Orbach.
+\newblock Density of states on fractals: fractons.
+\newblock \emph{Journal de Physique Lettres}, 43\penalty0 (17):\penalty0
+  L625--L631, 1982.
+
+\bibitem[Bai and Ng(2002)]{baing2002}
+Jushan Bai and Serena Ng.
+\newblock Determining the number of factors in approximate factor models.
+\newblock \emph{Econometrica}, 70\penalty0 (1):\penalty0 191--221, 2002.
+
+\bibitem[Barndorff-Nielsen(2001)]{barndorff2001}
+O.~E. Barndorff-Nielsen.
+\newblock Superposition of {O}rnstein--{U}hlenbeck type processes.
+\newblock \emph{Theory of Probability and Its Applications}, 45\penalty0
+  (2):\penalty0 175--194, 2001.
+
+\bibitem[Bingham et~al.(1987)Bingham, Goldie, and Teugels]{bgt1987}
+N.~H. Bingham, C.~M. Goldie, and J.~L. Teugels.
+\newblock \emph{Regular Variation}.
+\newblock Cambridge University Press, 1987.
+
+\bibitem[Cameron et~al.(2011)Cameron, Gelbach, and Miller]{cgm2011}
+A.~Colin Cameron, Jonah~B. Gelbach, and Douglas~L. Miller.
+\newblock Robust inference with multiway clustering.
+\newblock \emph{Journal of Business and Economic Statistics}, 29\penalty0
+  (2):\penalty0 238--249, 2011.
+
+\bibitem[Gatheral et~al.(2018)Gatheral, Jaisson, and Rosenbaum]{gjr2018}
+Jim Gatheral, Thibault Jaisson, and Mathieu Rosenbaum.
+\newblock Volatility is rough.
+\newblock \emph{Quantitative Finance}, 18\penalty0 (6):\penalty0 933--949,
+  2018.
+
+\bibitem[Hansen and Hodrick(1980)]{hansenhodrick1980}
+Lars~Peter Hansen and Robert~J. Hodrick.
+\newblock Forward exchange rates as optimal predictors of future spot rates: An
+  econometric analysis.
+\newblock \emph{Journal of Political Economy}, 88\penalty0 (5):\penalty0
+  829--853, 1980.
+
+\bibitem[Kruskal(1968)]{kruskal1968}
+William Kruskal.
+\newblock When are {G}auss--{M}arkov and least squares estimators identical?
+  {A} coordinate-free approach.
+\newblock \emph{Annals of Mathematical Statistics}, 39\penalty0 (1):\penalty0
+  70--75, 1968.
+
+\bibitem[K{\"u}nsch(1989)]{kunsch1989}
+Hans~R. K{\"u}nsch.
+\newblock The jackknife and the bootstrap for general stationary observations.
+\newblock \emph{Annals of Statistics}, 17\penalty0 (3):\penalty0 1217--1241,
+  1989.
+
+\bibitem[Ledoit and Wolf(2004)]{lw2004}
+Olivier Ledoit and Michael Wolf.
+\newblock A well-conditioned estimator for large-dimensional covariance
+  matrices.
+\newblock \emph{Journal of Multivariate Analysis}, 88\penalty0 (2):\penalty0
+  365--411, 2004.
+
+\bibitem[{L{\'o}pez de Prado}(2018)]{lopezdeprado2018}
+Marcos {L{\'o}pez de Prado}.
+\newblock \emph{Advances in Financial Machine Learning}.
+\newblock Wiley, 2018.
+
+\end{thebibliography}

@@ -1,16 +1,9 @@
-#!/usr/bin/env python3
-"""Frozen-replication data builder (out-of-sample universe).
+"""Download daily prices of U.S. stocks that are not in the main sample, for the second sample.
 
-Replication rung (a) of the paper's pre-declared protocol: the eleven SPDR sector ETFs supply the
-sector PARTITION, and a fresh cross-section of their large-cap constituents forms the within-sector
-panel.  This is a DIFFERENT US equity cross-section from the original 349-name panel, same market and
-period (2010-2025), to be run under the identical frozen protocol (no re-tuning).  It is not the
-decisive survivorship-bias-free CRSP test (rung c), which the paper defers; current-membership names
-carry survivorship bias, stated honestly.
-
-Output (consumed by grt_v27_hybrid_breakthrough_FIXED.py --returns-csv/--sector-map-csv):
-  returns_log.csv : date-indexed wide matrix of daily LOG returns (one column per ticker)
-  sector_map.csv  : ticker,sector
+The list is in data/sector_map_us_replication.csv: large companies in the same eleven sectors. It holds companies
+that are large today, so it carries survivorship bias. Five of the 208 (AVB, BK, EA, EQR, WBD) were no longer
+available in December 2026, so data/panel_us_new.csv is built from 203.
+Writes returns_log.csv (daily log returns) and sector_map.csv, which stay out of the repository.
 """
 import os, sys, time
 import numpy as np, pandas as pd

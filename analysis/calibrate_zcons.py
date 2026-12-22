@@ -1,18 +1,12 @@
-#!/usr/bin/env python3
-"""Fix 1 — simulation-based calibration of Z_cons.
+"""Size of the consistency statistic, against a normal reference and against simulated critical values.
 
-The studentized consistency statistic is badly over-dispersed as a Gaussian test (empirical size 0.62
-at nominal 5%, SD 9.7). We replace the Gaussian reference with a Monte-Carlo reference: for each regime
-cell (N, d_s) that brackets the empirical panel we simulate many CORRECTLY-SPECIFIED modal-OU panels,
-run the EXACT v27 pipeline (Ledoit-Wolf correlation -> heat_ds d_s -> est_H_3m roughness -> circular
-block-bootstrap sigma_null -> Z = resid/sigma_null), and tabulate the empirical null percentiles. The
-table is the deliverable: a lookup indexed by (N, d_s) giving the calibrated two-sided critical values.
-
-We report, on held-out simulations: (i) the raw Gaussian size (reproducing the 0.62 problem), (ii) the
-MC-calibrated size (-> 5% by construction), (iii) the calibrated 95% CI coverage (-> 95%), and (iv) the
-calibrated POWER against misspecified panels (off-canonical-slice modal-OU and a structureless factor
-model). All estimators are imported verbatim from grt_spde_validation.py, so the calibration applies to
-the actual empirical pipeline, not a re-implementation."""
+The statistic is (measured roughness - predicted roughness) / block-bootstrap standard error. For each of
+eight designs (number of stocks, spectral dimension) this script simulates panels in which the model is true,
+runs the full estimation, takes critical values from half of the panels and measures the rejection rate on the
+other half. It also records power against two misspecified models.
+Run: python analysis/calibrate_zcons.py (long; see README). Writes results/zcons_calibration.json and
+results/zcons_calibration_table.csv.
+"""
 import os, sys, json, time
 import numpy as np, pandas as pd
 
@@ -51,7 +45,7 @@ for (gname, d_s, sizes) in [("ring", 1.0, [25, 49]), ("torus2d", 2.0, [25, 49])]
             if lo < 1.0 < hi:                       # beta=1 must be in the convergence window
                 CELLS.append(dict(graph=gname, d_s=d_s, N=N, beta=1.0, gamma=g, H_true=H))
 
-W = 504           # estimation window = v27 train window
+W = 504           # estimation window in days
 N_NULL = 100      # correctly-specified panels per cell
 N_ALT = 50        # misspecified panels per cell (power)
 N_BOOT = 12

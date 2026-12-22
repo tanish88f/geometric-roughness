@@ -1,17 +1,12 @@
-#!/usr/bin/env python3
-"""Run the FROZEN v27 pipeline on the European universe (rung b), output isolated to europe/v27_out.
-All hyper-parameters at their US-panel frozen defaults (no re-tuning). Plotting disabled."""
-import os, sys
-_AD = os.path.dirname(os.path.abspath(__file__))
-_ROOT = os.path.abspath(os.path.join(_AD, ".."))
-sys.path.insert(0, os.path.join(_ROOT, "pipeline"))
-import build_panel as m
+"""Build the European panel with the settings of the main sample. Run fetch_europe.py first."""
+import sys
+from pathlib import Path
 
-EU = os.path.join(_AD, "europe")
-m.OUT = os.path.join(EU, "v27_out"); os.makedirs(m.OUT, exist_ok=True)
-m.gen_plots = lambda *a, **k: None
-sys.argv = ["run_europe",
-            "--returns-csv", os.path.join(EU, "returns_log.csv"),
-            "--sector-map-csv", os.path.join(EU, "sector_map.csv")]
-m.main()
-print("OUT_DIR:", m.OUT)
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "pipeline"))
+import build_panel  # noqa: E402
+
+folder = HERE / "europe"
+sys.argv = ["build_panel", "--returns-csv", str(folder / "returns_log.csv"), "--sector-map-csv", str(folder / "sector_map.csv"),
+            "--out", str(HERE.parent / "data/panel_europe.csv")]
+build_panel.main()
