@@ -43,7 +43,7 @@ stocks. Mode $k$ belongs to an eigenvalue $\lambda_k$ of the graph, reverts to z
 size $\lambda_k^{\gamma}$. Fast reversion with large noise and slow reversion with small noise can give the same variance, mode
 by mode. The covariance matrix is then the same, but the two systems forget at different speeds. The difference shows in the
 \emph{dispersion} of the cross-section, the average squared residual on each day, which is rougher in one system
-than in the other.
+than in the other (Fig.~\ref{fig:blindspot}).
 
 \paragraph{What is proved.}
 Theorem~\ref{thm:law} gives the roughness of dispersion as a function of the exponents and of the spectral dimension $d_s$ of the
@@ -65,11 +65,22 @@ and forecast dates are 42 days apart, so six sets of training targets were still
 Section~\ref{sec:forecast} repeats the evaluations with known targets only, and the gain is gone. The earlier conclusion is withdrawn.
 
 \begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/blindspot.pdf}
+\caption{The blind spot, on a ring of 256 nodes with $s=-0.8$ and $\sigma=1$; simulated from \eqref{eq:ou}, with the same random numbers for every
+$\beta$. (a) Two modes, drawn as displacements of the ring, and their amplitudes in units of their standard deviation, for $\beta=1.2$ (light) and
+$\beta=3$ (dark). Each mode has the same variance in both systems and forgets after a time $\lambda^{-\beta}$. (b) The covariance matrix \eqref{eq:cov}, which
+is the same for all four values of $\beta$. (c) Simulated dispersion over the first 200 time units, each path on its own vertical scale. $D(t)$ has the same
+distribution in both systems and a different texture. (d) Variance of the increments of dispersion. Lines: the exact sum \eqref{eq:sum}. Points: one simulated path of
+$262{,}144$ time units for each of the four systems. The labels give $H$ from \eqref{eq:Hbeta}.}
+\label{fig:blindspot}
+\end{figure*}
+
+\begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/summary.pdf}
-\caption{The main results. (a) Local roughness exponent of dispersion, computed exactly for rings with $\beta=1.4$, $\gamma=0.3$. It settles on the
-predicted value $0.393$, for longer as the ring grows. (b) Four systems with the same covariance matrix and different exponents, on a ring of
-$10^6$ nodes. (c) Reduction in the error of dispersion-volatility forecasts from adding the geometry features, under the old rule, which trains on targets not yet known,
-and after the correction. Bars are 95\% intervals that allow for dependence within dates and within sectors.}
+\caption{The main results. (a) Local roughness exponent of dispersion, computed exactly for rings of $10^2$, $10^4$ and $10^6$ nodes with $\beta=1.4$, $\gamma=0.3$. It settles on the
+predicted value $0.393$ (dashed), for longer as the ring grows; the dotted line marks the time at which the ring of 100 has forgotten its slowest mode. (b) Four systems with the same covariance matrix and different exponents, on a ring of
+$10^6$ nodes, with the value of the law for each (dashed). (c) Reduction in the error of dispersion-volatility forecasts from adding the geometry features, under the old rule, which trains on targets not yet known,
+and after the correction. Shaded bars are 95\% intervals for the corrected gain that allow for dependence within dates and within sectors.}
 \label{fig:summary}
 \end{figure*}
 
@@ -155,16 +166,19 @@ to the density change the prefactor and not the exponent, so the graph need not 
 $\Lambda^{-\beta}$ and $\lambda_2^{-\beta}$. Shorter lags see every mode still moving and give $\tfrac12$. Longer
 lags see every mode forgotten and give $0$.
 
-Fig.~\ref{fig:summary}(a) and Fig.~\ref{fig:window} show this with no simulation, by evaluating \eqref{eq:sum} on rings.
+Fig.~\ref{fig:summary}(a) and Fig.~\ref{fig:window}(c) show this with no simulation, by evaluating \eqref{eq:sum} on rings.
 At $\beta=1.4$ and $\gamma=0.3$ the law predicts $0.393$. On a ring of $10^6$ nodes the local exponent is $0.496$ at
 $\tau=10^{-2}$ and between $0.391$ and $0.392$ from $\tau=10^2$ to $10^4$.
 
-\begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figs/window.pdf}
-\caption{Inside and outside the window, for $\beta=1$ on a ring of $10^6$ nodes. Labels give the value of $\theta$ in \eqref{eq:H}.
-Only a value between $0$ and $\tfrac12$ is a plateau.}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/window.pdf}
+\caption{The law over its two exponents, for a ring ($d_s=1$). (a) The value of $\theta$ in \eqref{eq:H}. Shaded blue: $0<\theta<\tfrac12$, where $H=\theta$; white lines are
+contours of $H$. Elsewhere $H=\tfrac12$ (below) or $H=0$ (above). The dashed line holds the systems with $2\gamma-\beta=-0.8$; the circles are the four members
+used in this paper; the square and triangles are the cases of (c); small dots are the 37 simulated systems of Fig.~\ref{fig:family}. (b) Roughness along the
+dashed line. Line: \eqref{eq:Hbeta}, held at $\tfrac12$ below $\beta_0=1.1$. Points: local exponent of the exact sum at $\tau=10^3$ on a ring of $10^6$ nodes.
+(c) Inside and outside the window, for $\beta=1$ on the same ring. Only a value of $\theta$ between $0$ and $\tfrac12$ is a plateau.}
 \label{fig:window}
-\end{figure}
+\end{figure*}
 
 \subsection{The blind spot}
 \begin{theorem}[One covariance, every roughness]\label{thm:blind}
@@ -191,13 +205,15 @@ the covariance depends on $(\beta,\gamma)$ through one number and the memory doe
 
 The blind spot belongs to the \emph{contemporaneous} matrix. By \eqref{eq:acf}, one lagged covariance matrix
 reveals $\lambda_k^{\beta}$ and separates the family. The use of roughness is that it is one number, does not require
-the modes to be estimated, and is the same in every basis. Fig.~\ref{fig:family} shows the two sides of the theorem for a ring of 256 nodes.
+the modes to be estimated, and is the same in every basis. Fig.~\ref{fig:family} shows the two sides of the theorem for a ring of 256 nodes, and Fig.~\ref{fig:window}(a,b) the family among all
+$(\beta,\gamma)$.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/family.pdf}
 \caption{The blind spot and its removal. (a) Eigenvalues of the covariance matrix for four members of the family with $s=-0.8$ on a ring of
-256 nodes. The curves coincide. (b) Time $\lambda_k^{-\beta}$ that each mode takes to forget, in the colours of (a). (c) Recovery of $\beta$ by \eqref{eq:ident}
-in 37 simulated systems on rings, with $d_s$ and $s$ known and $H$ measured. The dashed line is equality.}
+256 nodes, relative to the largest. The curves coincide. (b) Time $\lambda_k^{-\beta}$ that each mode takes to forget, in the colours of (a). (c) Measured against true $H$ in 37
+simulated systems on rings. Dashed: equality; solid: least-squares line. (d) Recovery of $\beta$ by \eqref{eq:ident} in the same systems, with $d_s$ and $s$ known and $H$ measured.
+The dashed line is equality. Points in (c) and (d) are shaded by the true $H$.}
 \label{fig:family}
 \end{figure*}
 
@@ -213,9 +229,9 @@ own weakness. Because $\beta$ is proportional to $1/H$, a relative error in $H$ 
 an error of $0.02$ on an exponent of $0.05$ is an error of 40\%.
 
 Simulations agree. On 37 systems with known $d_s$ and $s$, the mean absolute error of the
-recovered $\beta$ is $0.122$ and the median is $0.079$, and the large errors belong to small $H$ (Fig.~\ref{fig:family}(c)). Measured
+recovered $\beta$ is $0.122$ and the median is $0.079$, and the large errors belong to small $H$ (Fig.~\ref{fig:family}(d)). Measured
 exponents are also pulled towards the middle, with a slope of $0.76$ against the true ones, because the lags available on a small graph reach
-into both crossovers.
+into both crossovers (Fig.~\ref{fig:family}(c)).
 
 %=====================================================================
 \section{Measuring the dimension}\label{sec:dim}
@@ -250,12 +266,15 @@ about 216 nodes and applied the estimator to the returns. The median estimates a
 all give $2.00$ and $2.08$. The median $\kappa$ runs from $1.15$ to $1.47$. In the 865 sector windows of U.S.\ stocks used
 below, 90\% of the estimates lie between $1.95$ and $2.02$.
 
-\begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figs/estimator.pdf}
-\caption{Heat-trace estimates of the spectral dimension. Blue: median of 20 simulated panels, with the graph built from return correlations. Grey: the
-same estimator on the exact lattice. The band marks the value 2.}
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/estimator.pdf}
+\caption{Heat-trace estimates of the spectral dimension. (a) Share of Laplacian eigenvalues below $\lambda$, for periodic lattices of dimension 1, 2 and 3
+(light to dark) and for the graphs built from the correlations of 504 simulated days on them (blue; first of 20 panels). (b) Local slope of the heat trace \eqref{eq:heat}
+over its range of $t$, in the same colours; on the correlation graphs the range is very short. (c) Estimates of $d_s$: on the exact lattice (circles), and the median of 20
+simulated panels from returns (squares, with the range), including two factor models with no graph (1F, 3F). Dashed: the true value. (d) The main estimate in the 865
+U.S.\ sector windows.}
 \label{fig:estimator}
-\end{figure}
+\end{figure*}
 
 This undoes the most direct use of the law. Earlier versions compared measured roughness with $\tfrac12-\widehat d_s/4$, the law at
 $\beta=1$ and $\gamma=\tfrac14$, and read the difference as a sign of misspecification. With $\widehat d_s$ held near 2, that prediction is close to zero in every sector, and
@@ -291,9 +310,10 @@ it separates each target from its own features and not from the forecast date.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/timing.pdf}
-\caption{The correction, U.S.\ sectors. (a) Periods covered by the training targets used on one forecast date. Orange targets had not ended. (b)
-Reduction in error from adding the geometry block, for seven targets. (c) Reduction in error from using the full model in place of the last
-observed value.}
+\caption{The correction. (a) Periods covered by the training targets used on one forecast date, U.S.\ sectors. Orange targets had not ended; their dark parts are days that are to be
+forecast. (b) Reduction in error from adding the geometry block, for seven targets in three samples: all earlier dates (old rule), the latest dates (control) and known
+targets only, with the 95\% interval of the last, which is for the average over sector windows. (c) Reduction in error from using the full model in place of the last
+observed value, with known targets only.}
 \label{fig:timing}
 \end{figure*}
 
@@ -394,6 +414,14 @@ $c\,(1+O(\delta^\beta))$ in the limit, and $\delta$ is arbitrary. \qed
 
 As a check of \eqref{eq:const}, the exact sum for a ring of $10^6$ nodes at $\tau=10^4$ is $0.997$ times the formula for $(\beta,\gamma)=(1.4,0.3)$ and $1.000$ times for $(1,0.25)$.
 
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/calibration.pdf}
+\caption{The consistency statistic when the model is true, in eight simulated designs (graph, nodes, $H$). (a) Its distribution: 2.5th to 97.5th percentile
+(line), middle half (bar) and median (point); the grey band is where a standard normal puts 95\%. (b) Rejection rates at a nominal 5\% level (dashed), against the
+normal reference and against critical values simulated from the same design.}
+\label{fig:calibration}
+\end{figure}
+
 \section{Which residual to use}\label{app:resid}
 The theory takes the residual as given. When returns $y=Bf+\varepsilon$ have known loadings $B$ and an unknown factor return $f$, there is a best way to remove the factors. It is
 classical \citep{aitken1935}, and I state it because the least-squares residual is more common in practice.
@@ -417,12 +445,5 @@ too often. On eight simulated designs in which the model is true, a nominal 5\% 
 design bring this to between 0\% and 18\%. The critical values come from 50 simulated panels per design and the rates from 50 others. In a second experiment on 37 systems, 95\% intervals for the roughness exponent itself cover the truth 38\% of the time.
 
 The statistic is biased because both estimates are, and the direction of the bias depends on a dimension that cannot be measured from the returns. I do not recommend it as a test.
-
-\begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figs/calibration.pdf}
-\caption{Rejection rates of the consistency statistic when the model is true, against a normal reference and against critical values simulated from
-the same design.}
-\label{fig:calibration}
-\end{figure}
 
 \end{document}
