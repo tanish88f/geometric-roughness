@@ -29,9 +29,11 @@ New in this version:
 
 - The constant in the roughness law, a simpler form of the law along the family of systems with one covariance,
   and a shorter proof.
-- A bound that explains why the heat-trace dimension of a dense correlation graph is always close to 2, with a
-  simulation on lattices of one, two and three dimensions.
+- A bound that confines the heat-trace dimension to `[2/κ, 2κ]`, which is near 2 when the eigenvalues of the graph
+  are bunched, with a simulation on lattices of one, two and three dimensions.
 - The two replication panels, as derived statistics.
+- A lemma bounding the local exponent on finite graphs, and counts of stocks, windows and features stated as they are
+  in the shipped panels.
 
 Theorems are renumbered. Theorem 1 is the law (2 and 3 before). Theorem 2 is the blind spot (5 before). Corollary 1
 is identification (4 before). Proposition 1 is the bound on the dimension estimate (new). Proposition 2 is the

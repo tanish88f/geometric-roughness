@@ -1,4 +1,4 @@
-\begin{thebibliography}{13}
+\begin{thebibliography}{17}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -39,11 +39,31 @@ N.~H. Bingham, C.~M. Goldie, and J.~L. Teugels.
 \newblock \emph{Regular Variation}.
 \newblock Cambridge University Press, 1987.
 
+\bibitem[Cameron and Miller(2015)]{cameron2015}
+A.~Colin Cameron and Douglas~L. Miller.
+\newblock A practitioner's guide to cluster-robust inference.
+\newblock \emph{Journal of Human Resources}, 50\penalty0 (2):\penalty0
+  317--372, 2015.
+
 \bibitem[Cameron et~al.(2011)Cameron, Gelbach, and Miller]{cgm2011}
 A.~Colin Cameron, Jonah~B. Gelbach, and Douglas~L. Miller.
 \newblock Robust inference with multiway clustering.
 \newblock \emph{Journal of Business and Economic Statistics}, 29\penalty0
   (2):\penalty0 238--249, 2011.
+
+\bibitem[Dettling et~al.(2023)Dettling, Homs, Am{\'e}ndola, Drton, and
+  Hansen]{dettling2023}
+Philipp Dettling, Roser Homs, Carlos Am{\'e}ndola, Mathias Drton, and
+  Niels~Richard Hansen.
+\newblock Identifiability in continuous {L}yapunov models.
+\newblock \emph{SIAM Journal on Matrix Analysis and Applications}, 44\penalty0
+  (4):\penalty0 1799--1821, 2023.
+
+\bibitem[Forni et~al.(2000)Forni, Hallin, Lippi, and Reichlin]{forni2000}
+Mario Forni, Marc Hallin, Marco Lippi, and Lucrezia Reichlin.
+\newblock The generalized dynamic-factor model: identification and estimation.
+\newblock \emph{Review of Economics and Statistics}, 82\penalty0 (4):\penalty0
+  540--554, 2000.
 
 \bibitem[Gatheral et~al.(2018)Gatheral, Jaisson, and Rosenbaum]{gjr2018}
 Jim Gatheral, Thibault Jaisson, and Mathieu Rosenbaum.
@@ -70,6 +90,13 @@ Hans~R. K{\"u}nsch.
 \newblock The jackknife and the bootstrap for general stationary observations.
 \newblock \emph{Annals of Statistics}, 17\penalty0 (3):\penalty0 1217--1241,
   1989.
+
+\bibitem[Lam and Yao(2012)]{lam2012}
+Clifford Lam and Qiwei Yao.
+\newblock Factor modeling for high-dimensional time series: inference for the
+  number of factors.
+\newblock \emph{Annals of Statistics}, 40\penalty0 (2):\penalty0 694--726,
+  2012.
 
 \bibitem[Ledoit and Wolf(2004)]{lw2004}
 Olivier Ledoit and Michael Wolf.

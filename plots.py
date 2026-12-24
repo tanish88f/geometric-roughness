@@ -479,7 +479,7 @@ def estimator():
     c.legend(loc="upper left", handletextpad=.1, labelspacing=.2, borderaxespad=.1, fontsize=6.8)
     clean(c)
 
-    real = pd.read_csv(ROOT / "data/panel_us.csv").ds_C_full.dropna()
+    real = pd.read_csv(ROOT / "data/panel_us.csv").dr.dropna()
     d.axvline(2, color=FAINT, lw=.6, ls=DASH, zorder=0)
     d.hist(real, bins=np.arange(.6, 3.401, .02), color=BLUES[3], weights=np.full(len(real), 100 / len(real)))
     d.set_xlim(1, 3)

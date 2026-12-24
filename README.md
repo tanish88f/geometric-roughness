@@ -32,10 +32,11 @@ where `d_s` is the spectral dimension of the graph. `H` separates systems that t
 
 | | Result |
 |---|---|
-| Theorem 1 | The law above with its constant, the range of lags on which it holds, and what replaces it outside. |
+| Theorem 1 | The law above on large graphs, with its constant. |
+| Lemma 2 | On any finite graph the local exponent stays between 0 and 1/2, near 1/2 at short lags and near 0 at long ones. |
 | Theorem 2 | A whole curve of systems shares one covariance matrix, and `H` takes every value between 0 and 1/2 on it. |
-| Corollary 1 | Covariance and roughness together determine `β` and `γ`. |
-| Proposition 1 | The usual estimate of `d_s` is forced towards 2 on a dense correlation graph, whatever the true value. |
+| Corollary 1 | For a known graph, covariance and roughness together determine `β` and `γ`. |
+| Proposition 1 | The usual estimate of `d_s` lies between `2/κ` and `2κ`, where `κ` is the ratio of the largest to the smallest nonzero eigenvalue. When `κ` is near 1 it is near 2. |
 
 ## What the data show
 
@@ -48,13 +49,14 @@ and eigenvector features. The target is the volatility of dispersion over the ne
 | Other U.S. stocks | 0.0% | −0.1% | −3.4% | −8.4% to 3.3% |
 | European sectors | +6.7% | +5.9% | −3.7% | −12.8% to 5.1% |
 
-The middle column shows that the unknown targets made the difference. With known targets the full model also does
+The middle column shows that losing training data is not the reason: both rules that give the gains use targets
+that were not yet known. With known targets the full model also does
 worse than repeating the last observed value, by 9%, 22% and 40%.
 
 ## Limits
 
-- The estimate of the dimension reports how dense the graph is, not its dimension. So the law cannot be applied
-  to equity returns this way.
+- On the dense correlation graphs used here the estimate of the dimension stays near 2, also on simulated lattices
+  of dimension 1 and 3. So the law cannot be applied to equity returns this way.
 - The mode model itself does not fit returns. Its scaling relations explain about 7% of the variation.
 - The intervals do not rule out a gain of several per cent. The stock lists are today's survivors.
 
