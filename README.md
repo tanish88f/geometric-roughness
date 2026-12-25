@@ -1,47 +1,36 @@
-# Geometric roughness: what a residual covariance matrix cannot see
+# Geometric roughness: one covariance, many dynamics
 
-Factor models are judged by the covariance of their residuals. That matrix has a blind spot: two systems can
-share it exactly and still differ in how rough their cross-sectional dispersion is over time. This project
-proves that and gives the law behind it. It also tests whether the idea helps forecast dispersion risk in
-equity sectors. It does not.
+Factor models are checked through the covariance of their residuals. Let the residuals move as mean-reverting modes
+on a graph of stocks. Then a whole family of systems, one for each memory exponent `β`, has exactly the same
+covariance matrix. On any single day they look the same: no test of one day has power above its size. Consecutive
+days tell them apart, and the paper computes how fast. When the mode variances fall fast enough with the eigenvalue,
+the roughness of the dispersion across stocks also tells members apart, but much less precisely.
 
-![Three panels. a: the roughness exponent on a ring settles on the predicted value, for longer as the ring grows. b: four systems with the same covariance matrix have four different exponents. c: the forecasting gain reported earlier, +5.4%, 0.0% and +6.7%, becomes −0.2%, −3.4% and −3.7% after the correction.](figures/summary.png)
+![The same covariance matrix (left). Two systems started from the same day and driven by the same random numbers (middle). The memory of one mode and the variance of dispersion increments for four members (right).](figures/one_covariance.png)
 
-**a, b:** the law, computed exactly on rings. **c:** forecast error removed by the geometry features in three
-samples, under the old evaluation and after the correction below.
+The paper is [paper/main.pdf](paper/main.pdf) (version 5.0). It has not been peer reviewed.
 
-The paper is [paper/main.pdf](paper/main.pdf). It has not been peer reviewed.
+> **Correction.** Versions up to 3.1 reported that features built from the roughness law improve forecasts of
+> dispersion risk by up to 6.7%. Some of the training targets in that test were not yet known on the forecast date.
+> With known targets only, the gain is gone, and the claim is withdrawn. [CHANGES.md](CHANGES.md) has the details.
 
-> **Correction.** Versions up to 3.1 reported that the geometry features improve forecasts by up to 6.7%. Some
-> of the training targets in that test were not yet known on the forecast date. With known targets only, the gain
-> is gone, and I withdraw the claim. [CHANGES.md](CHANGES.md) has the details.
-
-## The idea
-
-Model a sector's residual returns as independent mean-reverting modes on a graph. Mode `k` has eigenvalue
-`λ_k`, reverts at rate `λ_k^β`, and is driven by noise of size `λ_k^γ`. The covariance depends only on
-`2γ − β`, so many pairs `(β, γ)` give the same matrix. The dispersion across stocks then has roughness
-
-```
-H = 1 − (d_s + 8γ) / (4β)        when this lies between 0 and 1/2,
-```
-
-where `d_s` is the spectral dimension of the graph. `H` separates systems that the covariance matrix cannot.
-
-## What is proved
+## Results
 
 | | Result |
 |---|---|
-| Theorem 1 | The law above on large graphs, with its constant. |
-| Lemma 2 | On any finite graph the local exponent stays between 0 and 1/2, near 1/2 at short lags and near 0 at long ones. |
-| Theorem 2 | A whole curve of systems shares one covariance matrix, and `H` takes every value between 0 and 1/2 on it. |
-| Corollary 1 | For a known graph, covariance and roughness together determine `β` and `γ`. |
-| Proposition 1 | The usual estimate of `d_s` lies between `2/κ` and `2κ`, where `κ` is the ratio of the largest to the smallest nonzero eigenvalue. When `κ` is near 1 it is near 2. |
+| Theorem 1 | Every member of the family gives one day the same distribution, also with jump noise that runs on the clock of each mode; two consecutive days differ. |
+| Theorem 2 | With Gaussian noise the Kullback–Leibler divergence grows by the same amount `K` with every day-to-day change, in closed form, and sampling faster raises `K` only up to a ceiling. On a ring of 256 stocks, telling `β = 1.5` from `1.55` with 95% power at 5% size takes at least 6 changes at any spacing (with daily data the likelihood-ratio test needs 12). |
+| Theorem 3, Corollary 1 | On large graphs the roughness of dispersion is `H = min{1/2, max{0, 1 − (d_s + 8γ)/(4β)}}`, with `d_s` the spectral dimension. Along the family it takes every value in `(0, 1/2)` once when `d_s + 4s < 0`, where `s = 2γ − β`. |
+| Lemma 2 | On a finite graph the local exponent lies between the values given by the fastest and the slowest mode, with equality when all nonzero eigenvalues are equal. |
+| Proposition 1 | The heat-trace slope used to estimate `d_s` lies in `[2/κ, 2κ]` (`κ` = largest over smallest nonzero eigenvalue) and passes through 2 on every graph. |
 
-## What the data show
+With 504 simulated days the root-mean-square error of `β` is 0.27 to 0.83 from dispersion alone, against 0.013 to
+0.033 from the modes of a known graph.
 
-Error removed by adding the geometry features to a model that already has volatility, factor, principal-component
-and eigenvector features. The target is the volatility of dispersion over the next 252 days.
+## What the equity data show
+
+Error removed by adding the dimension and roughness features to a model that already has volatility, factor, principal-component
+and eigenvector features. Target: the volatility of dispersion over the next 252 days.
 
 | Sample | Old rule | Same amount of data, targets not all known | Known targets only | 95% interval |
 |---|---|---|---|---|
@@ -49,66 +38,57 @@ and eigenvector features. The target is the volatility of dispersion over the ne
 | Other U.S. stocks | 0.0% | −0.1% | −3.4% | −8.4% to 3.3% |
 | European sectors | +6.7% | +5.9% | −3.7% | −12.8% to 5.1% |
 
-The middle column shows that losing training data is not the reason: both rules that give the gains use targets
-that were not yet known. With known targets the full model also does
-worse than repeating the last observed value, by 9%, 22% and 40%.
+Losing training data is not the reason: both rules that give the gains use targets that were not yet known. With known
+targets the full model also does worse than repeating the last observed value, by 9%, 21% and 40%.
 
 ## Limits
 
-- On the dense correlation graphs used here the estimate of the dimension stays near 2, also on simulated lattices
-  of dimension 1 and 3. So the law cannot be applied to equity returns this way.
-- The mode model itself does not fit returns. Its scaling relations explain about 7% of the variation.
-- The intervals do not rule out a gain of several per cent. The stock lists are today's survivors.
+- The estimate of the dimension stays near 2 on the correlation graphs built here, including those of simulated
+  lattices of dimension 1 and 3, so the law cannot be applied to equity returns this way.
+- The mode model does not fit returns: its scaling relations explain 6% to 7% of the variation.
+- The forecast intervals do not rule out a gain of several per cent. The stock lists are today's survivors.
 
-## Run it
+## Reproduce
 
 ```bash
 pip install -r requirements.txt
-python -m pytest                          # under a minute
-python plots.py                           # figures and the paper's table
-python analysis/timing_correction.py      # the corrected forecasts, under a minute
-python analysis/dimension_estimator.py    # why the estimate is always near 2
-python analysis/exact_law.py              # the law, computed exactly
-python analysis/negative_control.py       # a synthetic check that fails, about 7 minutes
+python reproduce.py      # theory, simulations and forecasts; PASS or FAIL per number; rewrites tables and figures
+python -m pytest         # tests of the theorems and of the saved results
+cd lean && lake exe cache get && lake build      # the Lean proofs
 ```
 
-To rebuild the second and third samples from prices, run `replication/fetch_replication.py` and
-`replication/run_pipeline.py`, or `replication/fetch_europe.py` and `replication/run_europe.py`. Prices come from
-Yahoo Finance and are not redistributed. Later downloads can differ from mine.
+`python reproduce.py --slow` also reruns the negative control (about 7 minutes) and the size study (hours).
 
-## Where the numbers come from
+Prices come from Yahoo Finance and are not redistributed, so two results cannot be rerun from these files alone: the
+test of the modes on equity residuals and the sector statistics themselves. `replication/fetch_us_new.py` then
+`replication/build_us_new.py` rebuild the second sample, `replication/fetch_europe.py` then
+`replication/build_europe.py` the third, and `replication/model_diagnostics.py` reruns the test of the modes. Later
+downloads can differ from mine. The main sample is included as derived statistics (`data/panel_us.csv`); its ticker
+list is not part of the repository.
 
-| Result | Script | Saved output |
-|---|---|---|
-| Exact law | `analysis/exact_law.py` | `results/exact_law.csv` |
-| Forecasts, old and corrected | `analysis/timing_correction.py` | `results/timing_correction.json` |
-| Dimension estimates | `analysis/dimension_estimator.py` | `results/dimension_estimator.json` |
-| Synthetic check | `analysis/negative_control.py` | `results/negative_control.json` |
-| Size of the consistency statistic | `analysis/calibrate_zcons.py`, `analysis/size_calibration.py` | `results/zcons_calibration.json`, `results/size_calibration.json` |
-| Fit of the mode model | `analysis/model_diagnostics.py` | `results/generative_diagnostics.json`, `results/slice_vs_map.json` |
-
-The last line needs the raw returns, so it cannot be repeated from the files here alone.
-
-## What's here
+## Files
 
 ```
-paper/        the paper and its LaTeX source
-analysis/     one script per analysis
-pipeline/     builds the panels from returns, and the synthetic experiments
-replication/  downloads and builds the second and third samples
-data/         derived sector statistics (no prices), sector lists
-results/      saved output
-tests/        checks of the law and of the saved results
+paper/         the paper, its LaTeX source, figures and tables
+src/           the code behind reproduce.py and the tests
+reproduce.py   recomputes and checks the numbers in the paper
+tests/         tests of the theorems and the saved results
+data/          derived sector statistics (no prices) and sector lists
+results/       saved output
+replication/   price downloads, panel builds, the test of the modes
+lean/          Lean 4 proofs of the core statements
+figures/       the figure above
 ```
 
 This is research on risk models. It is not a trading strategy or investment advice.
 
-To cite the paper: Singh, T. (2026). *Covariance-Indistinguishable Factor Misspecification and a Roughness-Based Diagnostic*. Preprint.
-https://github.com/tanish88f/geometric-roughness
+## Cite
 
-DOIs are reserved for the paper (10.6084/m9.figshare.35468992) and the code (10.6084/m9.figshare.35468995). They are not active yet,
-so please cite this repository for now. See also
-[CITATION.cff](CITATION.cff).
+Singh, T. (2026). *Covariance-Indistinguishable Factor Misspecification and a Roughness-Based Diagnostic*. Working
+paper, version 5.0. https://github.com/tanish88f/geometric-roughness
+
+DOIs are reserved for the paper (10.6084/m9.figshare.35468992) and the code (10.6084/m9.figshare.35468995). They are
+not active yet, so please cite this repository for now. See also [CITATION.cff](CITATION.cff).
 
 ---
 

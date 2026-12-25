@@ -1,5 +1,39 @@
 # Changes
 
+## 5.0 (December 2026)
+
+New:
+
+- The blind spot in its sharp form: every member of the family gives one day the same distribution, so no test of one
+  day has power above its size, while two consecutive days have different distributions. This holds for Gaussian noise
+  and for any Lévy noise that runs on the clock of each mode's reversion rate (Theorem 1).
+- The evidence per day: the Kullback–Leibler divergence between two members grows by an explicit amount with every
+  day-to-day change, which gives the number of days a test needs (Theorem 2). That amount falls as the spacing of the
+  observations grows and has a sharp ceiling over all spacings. The power of the likelihood-ratio test is computed
+  exactly.
+- The roughness law now covers every case, including no plateau (`H = 0`) and the boundary `H = 1/2` (Theorem 3).
+  The bounds on the local exponent of a finite graph are sharp (Lemma 2). The heat-trace slope passes through 2 on
+  every graph, and its bounds cannot be improved (Proposition 1).
+- A comparison of the two ways to estimate the memory, from the modes and from dispersion alone, with 200 simulated
+  panels per case.
+- Lean 4 proofs of the core statements (`lean/`), one command that checks the numbers (`reproduce.py`), and new
+  figures.
+
+Corrected:
+
+- The sectors of the main sample have 15 to 42 stocks, not 14 to 41.
+- 91% of the main dimension estimates, not 90%, lie between 1.95 and 2.02.
+- With known targets the full model is 21%, not 22%, worse than the last value in the second sample (a rounding
+  error).
+
+Theorems are renumbered. Theorem 1 is the blind spot (2 in version 4.0), Theorem 2 is the evidence per day (new) and
+Theorem 3 is the roughness law (1 in version 4.0). Proposition 1 is still the bound on the dimension estimate.
+
+Removed: the appendix on the residual of a misspecified covariance, the corollary that identified `β` and `γ` from
+covariance and roughness (one lag of one mode identifies `β` directly), and the regression across 37 simulated
+systems, whose data had no generating script. The new comparison replaces it. Everything removed remains in the tag
+`v4.0`.
+
 ## 4.0 (December 2026)
 
 **The forecasting result of version 3.1 is withdrawn.** That version said that geometry features reduce the error
@@ -10,7 +44,7 @@ being forecast by up to 210 days.
 
 Trained on known targets only, the gains are −0.2%, −3.4% and −3.7%. A control that uses the same amount of
 training data, but the most recent dates, gives +5.6%, −0.1% and +5.9%. So the old gains came from the unknown
-targets and not from the amount of data. `analysis/timing_correction.py` runs all of this.
+targets and not from the amount of data. `reproduce.py` runs all of this.
 
 The second sample was rebuilt, because five of its 208 stocks can no longer be downloaded. Under the old rule its
 gain is now 0.0% where version 3.1 had 1.6%.
@@ -21,8 +55,8 @@ Also withdrawn or corrected:
 - The use of the consistency statistic as a ranking flag, and the robustness tables across graph constructions.
 - Theorem 6 of version 3.1 on the value of an added predictor, and the statement on the statistic's asymptotic
   distribution. Neither is needed.
-- Two regression numbers for the simulated systems that had no saved source. The slope is 0.76, computed from
-  `data/synthetic_validation.csv`.
+- Two regression numbers for the simulated systems that had no saved source. The slope is 0.76, computed from the
+  saved table of simulated systems (version 5.0 replaces this comparison).
 - The statement that no full-sample statistics enter the forecasts. Returns are clipped at full-sample quantiles.
 
 New in this version:

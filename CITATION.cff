@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this work, please cite the paper and the software release."
 title: "Covariance-Indistinguishable Factor Misspecification and a Roughness-Based Diagnostic"
 type: software
-version: "4.0"
+version: "5.0"
 authors:
   - given-names: "Tanish"
     family-names: "Singh"
@@ -13,13 +13,14 @@ repository-code: "https://github.com/tanish88f/geometric-roughness"
 keywords:
   - factor models
   - residual diagnostics
+  - identification
   - spectral dimension
   - rough volatility
   - dispersion risk
 abstract: >-
-  Code, derived data and paper on the roughness of cross-sectional dispersion, its link to the spectral
-  dimension of a residual correlation graph, and a corrected test of whether that link helps forecast
-  dispersion risk in U.S. and European sectors.
+  Paper, code, derived data and Lean proofs: a family of residual dynamics with one covariance matrix, the days of
+  data that separate its members, the roughness of cross-sectional dispersion along it, and a corrected test of
+  whether that roughness helps forecast dispersion risk in U.S. and European sectors.
 # reserved, not active yet: doi: "10.6084/m9.figshare.35468995"
 preferred-citation:
   type: article

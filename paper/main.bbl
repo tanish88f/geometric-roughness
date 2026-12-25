@@ -1,4 +1,4 @@
-\begin{thebibliography}{17}
+\begin{thebibliography}{19}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -10,12 +10,6 @@ Eduardo Abi~Jaber and Omar El~Euch.
 \newblock Multifactor approximation of rough volatility models.
 \newblock \emph{SIAM Journal on Financial Mathematics}, 10\penalty0
   (2):\penalty0 309--349, 2019.
-
-\bibitem[Aitken(1935)]{aitken1935}
-A.~C. Aitken.
-\newblock On least squares and linear combination of observations.
-\newblock \emph{Proceedings of the Royal Society of Edinburgh}, 55:\penalty0
-  42--48, 1935.
 
 \bibitem[Alexander and Orbach(1982)]{alexander1982}
 S.~Alexander and R.~Orbach.
@@ -34,6 +28,13 @@ O.~E. Barndorff-Nielsen.
 \newblock \emph{Theory of Probability and Its Applications}, 45\penalty0
   (2):\penalty0 175--194, 2001.
 
+\bibitem[Barndorff-Nielsen and Shephard(2001)]{barndorffshephard2001}
+Ole~E. Barndorff-Nielsen and Neil Shephard.
+\newblock Non-{G}aussian {O}rnstein--{U}hlenbeck-based models and some of their
+  uses in financial economics.
+\newblock \emph{Journal of the Royal Statistical Society: Series B},
+  63\penalty0 (2):\penalty0 167--241, 2001.
+
 \bibitem[Bingham et~al.(1987)Bingham, Goldie, and Teugels]{bgt1987}
 N.~H. Bingham, C.~M. Goldie, and J.~L. Teugels.
 \newblock \emph{Regular Variation}.
@@ -50,6 +51,17 @@ A.~Colin Cameron, Jonah~B. Gelbach, and Douglas~L. Miller.
 \newblock Robust inference with multiway clustering.
 \newblock \emph{Journal of Business and Economic Statistics}, 29\penalty0
   (2):\penalty0 238--249, 2011.
+
+\bibitem[Courgeau and Veraart(2022)]{courgeau2022}
+Valentin Courgeau and Almut E.~D. Veraart.
+\newblock Likelihood theory for the graph {O}rnstein--{U}hlenbeck process.
+\newblock \emph{Statistical Inference for Stochastic Processes}, 25\penalty0
+  (2):\penalty0 227--260, 2022.
+
+\bibitem[Cover and Thomas(2006)]{cover2006}
+Thomas~M. Cover and Joy~A. Thomas.
+\newblock \emph{Elements of Information Theory}.
+\newblock Wiley, 2 edition, 2006.
 
 \bibitem[Dettling et~al.(2023)Dettling, Homs, Am{\'e}ndola, Drton, and
   Hansen]{dettling2023}
@@ -78,12 +90,10 @@ Lars~Peter Hansen and Robert~J. Hodrick.
 \newblock \emph{Journal of Political Economy}, 88\penalty0 (5):\penalty0
   829--853, 1980.
 
-\bibitem[Kruskal(1968)]{kruskal1968}
-William Kruskal.
-\newblock When are {G}auss--{M}arkov and least squares estimators identical?
-  {A} coordinate-free approach.
-\newblock \emph{Annals of Mathematical Statistics}, 39\penalty0 (1):\penalty0
-  70--75, 1968.
+\bibitem[Krug(1997)]{krug1997}
+Joachim Krug.
+\newblock Origins of scale invariance in growth processes.
+\newblock \emph{Advances in Physics}, 46\penalty0 (2):\penalty0 139--282, 1997.
 
 \bibitem[K{\"u}nsch(1989)]{kunsch1989}
 Hans~R. K{\"u}nsch.

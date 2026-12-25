@@ -1,510 +1,656 @@
 \documentclass[10pt,twocolumn,letterpaper]{article}
 \usepackage{twocolumn}
+\usepackage{pbalance}
 \newcommand{\paperdoi}{10.6084/m9.figshare.35468992}
 \hypersetup{pdftitle={Covariance-Indistinguishable Factor Misspecification and a Roughness-Based Diagnostic},pdfauthor={Tanish Singh}}
 \newcommand{\lap}{\mathcal L}
-\DeclareMathOperator{\col}{col}
+\newcommand{\kl}{\mathrm{kl}}
 
 \title{Covariance-Indistinguishable Factor Misspecification\\ and a Roughness-Based Diagnostic}
 \author{Tanish Singh}
 \affiliation{Iowa State University\\[3pt]{\normalsize ORCID: \href{https://orcid.org/0009-0004-4755-6169}{0009-0004-4755-6169}\quad \href{mailto:tanish48@proton.me}{tanish48@proton.me}}}
-\date{Working paper, version 4.0, December 2026}
+\date{Working paper, version 5.0, December 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-Factor models are checked through the covariance of their residuals. That matrix has a blind spot. I model residuals as
-independent mean-reverting modes on a graph. A whole curve of such systems then shares one contemporaneous
-covariance matrix, while the roughness of its cross-sectional dispersion takes every value between $0$ and $\tfrac12$.
-Roughness obeys an explicit law in the spectral dimension of the graph and the two exponents of the dynamics. I
-give its constant and its window, and show that, for a known graph, covariance and roughness together determine both exponents.
-Using the law on stock returns is a different matter. The heat-trace estimate of the dimension is confined near 2 when the
-eigenvalues of the graph are bunched, as in the dense correlation graphs studied here, whatever the true dimension is. And a
-gain in forecasting dispersion risk that earlier versions of this paper reported does not survive a correction: some
-training targets were not yet known on the forecast date. With known targets only, the gain for the main target is $-0.2\%$
-in U.S.\ sectors, $-3.4\%$ with other U.S.\ stocks and $-3.7\%$ in European sectors. With as many training dates taken from
-the latest ones, unknown targets included, the old gains return. The blind spot is a theorem. That equity data reveal what
-lies in it has not been shown.
+Factor models are usually checked through the covariance of their residuals. I study residuals that move as independent
+Gaussian mean-reverting modes on a graph of stocks, where a one-parameter family of systems shares one covariance
+matrix. Every day has the same distribution across the family, so no test of one day has power above its size.
+Consecutive days separate them: the Kullback--Leibler divergence between two members grows by the same closed-form
+amount with every further observation, and faster sampling raises that amount only up to a ceiling. On a ring of 256 stocks, telling
+memory exponent $1.5$ from $1.55$ with 95\% power at 5\% size takes at least six changes at any spacing. If the mode
+variances fall fast enough with the eigenvalue, the family also takes every roughness of cross-sectional dispersion
+between $0$ and $\tfrac12$, by an explicit law on large graphs. Roughness needs no eigenvectors but measures the memory
+exponent poorly: with 504 simulated days the root-mean-square error is $0.27$ to $0.83$, against $0.013$ to $0.033$
+from the modes of a known graph. In equity data the mode model does not fit and the law has not been shown to help. The slope used to
+estimate the graph dimension passes through 2 on every graph and stays near 2 when the eigenvalues are bunched, as on
+the correlation graphs built here. An earlier forecasting gain came from training targets not yet known and is
+withdrawn: with known targets it is $-0.2\%$, $-3.4\%$ and $-3.7\%$ in three samples.
 \end{abstract}
 \begin{keywords}
-factor models; residual covariance; cross-sectional dispersion; rough volatility; spectral dimension; overlapping labels;
-negative results
+factor models; residual covariance; identification; cross-sectional dispersion; rough volatility; spectral dimension;
+overlapping labels; negative results
 \end{keywords}
 \jel{C38; C52; C53; C58; G17}
 
-%=====================================================================
 \section{Introduction}\label{sec:intro}
 
 A factor model is judged by its residuals, and residuals are usually judged by their covariance: how large it is, how
-close to diagonal, how many principal components are still hidden in it \citep{baing2002}. Take two models of residuals
-with the same covariance matrix. They pass or fail these checks together. They can still differ in how fast their
-residuals forget, and so in how the spread of the stocks moves from day to day. This paper says by how much, and whether
-the difference can be seen in equity data.
+close to diagonal, how many principal components are still hidden in it \citep{baing2002}. Two models of residuals
+with the same covariance matrix pass or fail such checks together. Can they still behave differently, and how much
+data shows it?
 
-The answer comes from a simple dynamic model. Residual returns are split into independent modes on a graph that links the
-stocks. Mode $k$ belongs to an eigenvalue $\lambda_k$ of the graph, reverts to zero at rate $\lambda_k^{\beta}$, and is driven by noise of
-size $\lambda_k^{\gamma}$. Fast reversion with large noise and slow reversion with small noise can give the same variance, mode
-by mode. The covariance matrix is then the same, but the two systems forget at different speeds. The difference shows in the
-\emph{dispersion} of the cross-section, the average squared residual on each day, which is rougher in one system
-than in the other (Fig.~\ref{fig:blindspot}).
+I answer this for a simple dynamic model. Residual returns are a sum of independent modes on a graph that links the
+stocks. Mode $k$ belongs to an eigenvalue $\lambda_k$ of the graph Laplacian, returns to zero at rate
+$\lambda_k^{\beta}$ and is driven by noise of size $\lambda_k^{\gamma}$. Slow return with small noise and fast return
+with large noise can give the same variance, mode by mode. So a whole family of systems, one for each memory exponent
+$\beta$, has one covariance matrix and different dynamics (Fig.~\ref{fig:principle}).
 
-\paragraph{What is proved.}
-Theorem~\ref{thm:law} gives the roughness of dispersion on large graphs as a function of the exponents and of the spectral
-dimension $d_s$ of the graph, with its constant and its window. Lemma~\ref{lem:cross} shows what happens at short and long
-lags on any finite graph. Theorem~\ref{thm:blind} shows that all systems with the same $2\gamma-\beta$
-share one covariance matrix and that their roughness covers the whole interval $(0,\tfrac12)$.
-Corollary~\ref{cor:ident} inverts the law: for a known graph, covariance and roughness together determine both exponents.
-Proposition~\ref{prop:two} concerns measurement. It confines the usual estimate of $d_s$ to $[2/\kappa,2\kappa]$, where
-$\kappa$ is the ratio of the largest to the smallest nonzero eigenvalue of the graph.
+\paragraph{One day.} It shows nothing about the member. Every member gives the residuals of a day the same distribution, so no
+test of one day has power above its size (Theorem~\ref{thm:blind}). This does not rest on Gaussian noise. It holds
+for any L\'evy noise of finite variance that runs on the clock of each mode's reversion rate.
 
-\paragraph{What the data show.}
-Fig.~\ref{fig:summary} gives the main results. The law holds on a range of lags that widens with the graph. Four
-systems with one covariance have four different exponents. In equity data, however, the features derived from the law do not
-improve forecasts of dispersion risk in any of three samples.
+\paragraph{Consecutive days.} They identify the member. With Gaussian noise the evidence between two
+members grows by an explicit amount with each day-to-day change, and no faster sampling lifts that amount above a simple
+ceiling (Theorem~\ref{thm:days}).
 
-\paragraph{A correction.}
-Versions up to 3.1 of this paper reported that they do, by 5.4\% in U.S.\ sectors, 1.6\% with other U.S.\ stocks and 6.7\% in European
-sectors. Those evaluations trained each model on all earlier dates. The targets cover the following 252 trading days
-and forecast dates are 42 days apart, so six sets of training targets were still unknown on each forecast date.
-Section~\ref{sec:forecast} repeats the evaluations with known targets only, and the gain is gone. The earlier conclusion is withdrawn.
+\paragraph{Dispersion.} The \emph{dispersion} of a day is the mean squared residual across stocks. Its
+path over days has a roughness exponent $H$ that follows an explicit law on large graphs (Theorem~\ref{thm:law}). If the
+mode variances fall fast enough with the eigenvalue, $H$ takes every value between $0$ and $\tfrac12$ along the family
+(Corollary~\ref{cor:family}).
 
-\begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figs/blindspot.pdf}
-\caption{The blind spot, on a ring of 256 nodes with $s=-0.8$ and $\sigma=1$; simulated from \eqref{eq:ou}, with the same random numbers for every
-$\beta$. (a) Two modes, drawn as displacements of the ring, and their amplitudes in units of their standard deviation, for $\beta=1.2$ (light) and
-$\beta=3$ (dark). Each mode has the same variance in both systems and forgets after a time $\lambda^{-\beta}$. (b) The covariance matrix \eqref{eq:cov}, which
-is the same for all four values of $\beta$. (c) Simulated dispersion over the first 200 time units, each path on its own vertical scale. $D(t)$ has the same
-distribution in both systems and a different texture. (d) Variance of the increments of dispersion. Lines: the exact sum \eqref{eq:sum}. Points: one simulated path of
-$262{,}144$ time units for each of the four systems. The labels give $H$ from \eqref{eq:Hbeta}.}
-\label{fig:blindspot}
-\end{figure*}
+\paragraph{Modes or dispersion.} Use the modes if they can be computed: one lag correlation of one mode
+determines $\beta$. Dispersion needs one number per day, but its estimate of $\beta$ is much noisier and is biased by the finite
+range of lags (Table~\ref{tab:routes}).
+
+\paragraph{The data.} In equity data the features derived from the law do not improve forecasts of
+dispersion risk in any of three samples, and the modal model does not fit. The estimate of the graph dimension used here
+stays near 2 when the eigenvalues of the graph are bunched, as they are on the correlation graphs built here
+(Proposition~\ref{prop:two}).
+
+\paragraph{A correction.} Versions up to 3.1 of this paper reported that the features do improve those forecasts, by
+5.4\% in U.S.\ sectors, 1.6\% with other U.S.\ stocks and 6.7\% in European sectors. Those evaluations trained each
+model on all earlier dates. The targets cover the following 252 trading days and forecast dates are 42 days apart, so
+six sets of training targets were still unknown on each forecast date. With known targets only the gain is gone, and
+the claim is withdrawn (Section~\ref{sec:forecast}).
 
 \begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figs/summary.pdf}
-\caption{The main results. (a) Local roughness exponent of dispersion, computed exactly for rings of $10^2$, $10^4$ and $10^6$ nodes with $\beta=1.4$, $\gamma=0.3$. It settles on the
-predicted value $0.393$ (dashed), for longer as the ring grows; the dotted line marks the time at which the ring of 100 has forgotten its slowest mode. (b) Four systems with the same covariance matrix and different exponents, on a ring of
-$10^6$ nodes, with the value of the law for each (dashed). (c) Reduction in the error of dispersion-volatility forecasts from adding the geometry features, under the old rule, which trains on targets not yet known,
-and after the correction. Shaded bars are 95\% intervals for the corrected gain that allow for dependence within dates and within sectors.}
-\label{fig:summary}
+\includegraphics[width=\textwidth]{figs/principle.pdf}
+\caption{One covariance, many dynamics, on a ring of 256 stocks with $s=2\gamma-\beta=-0.8$ and $\sigma=1$. (a) The
+covariance matrix of the residuals, the same for every $\beta$ (red positive, blue negative). (b) Two members simulated
+from one start with the same random numbers. Each column is one day. Day 0 is identical, and the two fields then forget
+at different speeds. $H$ is the roughness exponent of their dispersion on large rings. (c) The lag correlation of one
+mode (frequency 24) for $\beta=1.2$, $1.5$, $2$ and $3$, light to dark. All equal 1 at lag 0. (d) The variance of the
+increments of dispersion for the same four members, computed exactly from \eqref{eq:sum}.}
+\label{fig:principle}
 \end{figure*}
 
-%=====================================================================
 \section{Related work}\label{sec:lit}
 
-Tests for missing factors often work with the eigenvalues of a contemporaneous covariance matrix \citep{baing2002}, which may
-first be shrunk \citep{lw2004}. Their failure here is not a matter of power, since the population matrix carries no information
-about the difference. Factor methods that use lagged covariances or spectral densities \citep{forni2000,lam2012} do look at
-time. It is also well known that the stationary covariance of a linear diffusion does not fix its drift: it solves a
-Lyapunov equation with many solutions, and identification needs structure such as sparsity \citep{dettling2023}. What is
-added here is a family in which the covariance is the same and one scalar of one observable series, its roughness, tells the
-members apart by an explicit formula.
+Tests for missing factors often work with the eigenvalues of a contemporaneous covariance matrix \citep{baing2002},
+which may first be shrunk \citep{lw2004}. On the family studied here every member presents the same population
+matrix. Factor methods that use lagged covariances or spectral densities \citep{forni2000,lam2012} do look at time.
+A stationary covariance does not fix the drift of a linear diffusion: in the Lyapunov equation that links them, many
+drifts go with one covariance, and identification needs structure such as sparsity of the drift \citep{dettling2023}. Here the drift is
+$-\lap^{\beta}$ and one lag identifies it. What I add is the price of that identification in days and what dispersion
+sees of it.
 
-Log-volatility is rougher than Brownian motion, with a Hurst exponent near $0.1$ \citep{gjr2018}. Sums of
-Ornstein--Uhlenbeck processes with a spread of reversion rates reproduce such behaviour over a range of lags
-\citep{barndorff2001,abijaber2019}. The law in this paper is of that kind. The rates come from a graph, and
-the dimension of the graph \citep{alexander1982} sets how many slow modes there are. The object that turns out to be rough is
-cross-sectional dispersion, a sum of squares, which is why the exponent involves $8\gamma$.
+\citet{courgeau2022} develop maximum likelihood theory for L\'evy-driven Ornstein--Uhlenbeck processes on a known
+graph. Sums of Ornstein--Uhlenbeck processes with a spread of reversion rates give power laws over ranges of lags
+\citep{barndorff2001}, and sums of this kind approximate the rough volatility models \citep{abijaber2019} that
+describe the roughness of log-volatility \citep{gjr2018}. For the height
+of a single node the same sum gives the growth of a randomly driven interface, and for $\beta=1$ and white noise its
+exponent $(2-d_s)/4$ is the one of the linear growth equation of Edwards and Wilkinson \citep{krug1997}. Dispersion is
+a sum of squares, which changes the exponent. The spectral dimension sets the number of slow modes
+\citep{alexander1982}.
 
 Forecasts of overlapping periods have dependent errors \citep{hansenhodrick1980}, and training labels that overlap the
-test period leak information \citep{lopezdeprado2018}. The correction in Section~\ref{sec:forecast} is an instance of the second
-problem.
+test period leak information \citep{lopezdeprado2018}. The correction in Section~\ref{sec:forecast} is an instance of
+the second problem.
 
-%=====================================================================
-\section{Roughness and the blind spot}\label{sec:theory}
+\section{One covariance, many dynamics}\label{sec:theory}
 
 \subsection{The model}
-Let $\lap=I-D^{-1/2}WD^{-1/2}$ be the normalized Laplacian of a connected graph on $N$ stocks with weights $W\ge0$ and degrees
-$D$. It has eigenvalues $0=\lambda_1<\lambda_2\le\dots\le\lambda_N\le2$ and orthonormal eigenvectors $u_k$. The residual
-is $X(t)=\sum_{k\ge2}Y_k(t)u_k$, where the modes are independent stationary Ornstein--Uhlenbeck processes,
+Let $\lap=I-D^{-1/2}WD^{-1/2}$ be the normalized Laplacian of a connected graph on $N$ stocks with weights $W\ge0$, no
+self-loops, and degrees $D$. It has eigenvalues $0=\lambda_1<\lambda_2\le\dots\le\lambda_N\le2$ and orthonormal
+eigenvectors $u_k$. The residual is $X(t)=\sum_{k\ge2}Y_k(t)u_k$, where the modes are independent stationary
+Ornstein--Uhlenbeck processes,
 \begin{equation}\label{eq:ou}
 dY_k=-\lambda_k^{\beta}\,Y_k\,dt+\sigma\lambda_k^{\gamma}\,dW_k,\qquad \beta>0.
 \end{equation}
-The mode $\lambda_1=0$ is left out because it does not revert. The stationary variance and autocovariance are
+The mode $\lambda_1=0$ does not revert and is left out. The stationary variance and autocovariance are
 \begin{equation}\label{eq:acf}
 \begin{gathered}
 v_k=\tfrac{\sigma^2}{2}\lambda_k^{\,s},\qquad s=2\gamma-\beta,\\
 \Cov\big(Y_k(t),Y_k(t+\tau)\big)=v_k\,e^{-\lambda_k^{\beta}\tau}.
 \end{gathered}
 \end{equation}
-Only $s$ enters the variances. \emph{Dispersion} is $D(t)=\tfrac1N\sum_kY_k(t)^2=\tfrac1N\lVert X(t)\rVert^2$, the mean squared
-residual at time $t$. It does not depend on the choice of eigenvectors.
+The \emph{family} with given $\sigma$ and $s$ consists of all $\beta>0$ with $\gamma=\tfrac12(\beta+s)$. The residual
+is observed every $\Delta$ units of time. In the examples $\Delta=1$ is a day.
 
+\subsection{One day and two days}
+\begin{theorem}[Blind on one day, not on two]\label{thm:blind}
+Take the family with given $\sigma>0$ and $s$.
+\begin{enumerate}
+\item For every $t$ and every member, $X(t)$ is normal with mean zero and covariance
+\begin{equation}\label{eq:cov}
+\Sigma=\frac{\sigma^2}{2}\sum_{k\ge2}\lambda_k^{\,s}\,u_ku_k^\top .
+\end{equation}
+Hence $\E_\beta\,\varphi(X(t))=\E_{\beta'}\varphi(X(t))$ for every test $\varphi$ of one day: its power equals its
+size.
+\item For $\beta\ne\beta'$ and every $\Delta>0$, the pairs $(X(t),X(t+\Delta))$ have different distributions.
+\item Replace $\sigma\lambda_k^{\gamma}dW_k(t)$ in \eqref{eq:ou} by $\sigma\lambda_k^{s/2}dL_k(\lambda_k^{\beta}t)$, with
+independent L\'evy processes $L_k$ of mean zero and variance $t$. Then $X(t)$ still has the same distribution for every
+member, normal or not, and (2) still holds.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) By \eqref{eq:acf} the variances depend on $(\beta,\gamma)$ only through $s$, and the modes are independent
+normals. (2) The trace of $\lap$ is $N$ because there are no self-loops, so the $N-1$ nonzero eigenvalues average
+$N/(N-1)>1$ and some $\lambda_k$ exceeds 1. For that mode $e^{-\lambda_k^{\beta}\Delta}\ne
+e^{-\lambda_k^{\beta'}\Delta}$, and the variance is the same. (3) Write $Y_k(t)=\sigma\lambda_k^{s/2}Z_k(\lambda_k^{\beta}t)$,
+where $Z_k$ is the stationary solution of $dZ_k=-Z_k\,du+dL_k$. The law of $Y_k(t)$ is that of
+$\sigma\lambda_k^{s/2}Z_k(0)$, which does not involve $\beta$, and the autocovariance is again \eqref{eq:acf}, so the
+argument for (2) applies. Running a process on the clock of its reversion rate, so that its marginal law stays fixed, is
+the device of \citet{barndorffshephard2001}. For Brownian $L_k$ the equation for $Y_k$ is \eqref{eq:ou} in law.
+\end{proof}
+
+More days do not change what a one-day quantity averages to. Each member is stationary and ergodic, so the sample
+covariance matrices of all members converge to $\Sigma$, and the average over days of an integrable function of one day has
+the same limit for all of them. Only the fluctuations about the limit differ, and they come from the dependence between
+days.
+
+The assumptions are used. Part (1) needs the noise to keep the clock of the reversion rate. Drive a mode instead by
+symmetric compound Poisson jumps $J$ that arrive at a fixed rate $c$, scaled to the same variance. Its stationary excess
+kurtosis is $\lambda_k^{\beta}\,\E J^4/(c\,(\E J^2)^2)$, which depends on $\beta$, so one day then carries information.
+Part (2) needs a graph without self-loops. On a complete graph in which each stock is also linked to itself with the same weight,
+every nonzero eigenvalue is 1, and no record of any length separates the members.
+
+\paragraph{One lag is enough.} For a mode with $\lambda_k\ne1$ the lag correlation $\rho_k=e^{-\lambda_k^{\beta}\Delta}$
+gives
+\begin{equation}\label{eq:lag}
+\beta=\frac{\log\big(-\log\rho_k/\Delta\big)}{\log\lambda_k}.
+\end{equation}
+With the eigenvectors in hand, one mode and one lag identify $\beta$. The question is how much data that takes.
+
+\subsection{The evidence per day}
+\begin{theorem}[Evidence per day]\label{thm:days}
+Let the noise be Gaussian, as in \eqref{eq:ou}. Observe $X(0),X(\Delta),\dots,X(n\Delta)$ and let $P_0$, $P_1$ be the distributions of this record under the members
+$\beta_0$, $\beta_1$ of one family. Put $r_{jk}=e^{-\lambda_k^{\beta_j}\Delta}$ and
+\[
+\kappa(r_0,r_1)=\frac12\Big[\log\frac{1-r_1^2}{1-r_0^2}+\frac{1-r_0^2+(r_0-r_1)^2}{1-r_1^2}-1\Big].
+\]
+\begin{enumerate}
+\item The Kullback--Leibler divergence is $\mathrm{KL}(P_0\|P_1)=nK$ with $K=\sum_{k\ge2}\kappa(r_{0k},r_{1k})$, and
+$K>0$ if $\beta_0\ne\beta_1$.
+\item Every test of $\beta_0$ against $\beta_1$ with size $\alpha$ and power $\pi$ satisfies $\kl(\alpha,\pi)\le nK$
+and $\kl(\pi,\alpha)\le nK'$, where $\kl(a,b)=a\log\frac ab+(1-a)\log\frac{1-a}{1-b}$ and $K'$ is $K$ with the two
+members exchanged.
+\item At a fixed size, the smallest probability of missing $\beta_1$ is $e^{-nK(1+o(1))}$ as $n\to\infty$, and the
+likelihood ratio test attains it.
+\item For nearby members $K=\tfrac12 I(\beta_0)(\beta_1-\beta_0)^2+O(|\beta_1-\beta_0|^3)$, where
+\[
+I(\beta)=\sum_{k\ge2}\frac{(1+r_k^2)\,\big(r_k\,\Delta\,\lambda_k^{\beta}\log\lambda_k\big)^2}{(1-r_k^2)^2},
+\qquad r_k=e^{-\lambda_k^{\beta}\Delta},
+\]
+is the Fisher information of one day-to-day change.
+\item Put $\varrho_k=\lambda_k^{\beta_0-\beta_1}$. As $\Delta$ grows, $\kappa(r_{0k},r_{1k})$ never increases, and its
+limit as $\Delta\to0$ is $\tfrac12(\varrho_k-1-\log\varrho_k)$. So no spacing gives more evidence per change than
+$K_{\max}=\tfrac12\sum_{k\ge2}(\varrho_k-1-\log\varrho_k)$, and $I(\beta)\le\tfrac12\sum_{k\ge2}(\log\lambda_k)^2$ for
+every $\beta$ and $\Delta$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+The modes form a stationary Gaussian Markov chain, and the first day has the same distribution under both members. So
+the log-likelihood ratio is a sum over the $n$ changes and the modes. Given $Y_k(t)=y$, the next value under $P_j$ is
+normal with mean $r_{jk}y$ and variance $v_k(1-r_{jk}^2)$. The divergence between the two normals, averaged over $y$
+with $\E y^2=v_k$, is $\kappa(r_{0k},r_{1k})$. It equals $\tfrac12(x-1-\log x)+\tfrac12(r_0-r_1)^2/(1-r_1^2)$ with
+$x=(1-r_0^2)/(1-r_1^2)$, so it is nonnegative and vanishes only if $r_0=r_1$. Part (2) is the data-processing
+inequality for the event that the test rejects, taken in both directions \citep{cover2006}. Part (3) is Stein's lemma
+\citep[Section~11.8]{cover2006} with the ergodic theorem in place of the law of large numbers. Let
+$\Lambda_n=\log dP_0/dP_1$, so that $\Lambda_n/n\to K$ under $P_0$. The test that keeps $\beta_0$ when
+$\Lambda_n>n(K-\epsilon)$ has size tending to 0 and misses $\beta_1$ with probability at most $e^{-n(K-\epsilon)}$. A test
+of size at most $\alpha<1$ keeps $\beta_0$ with $P_0$-probability at least $1-\alpha$, so it misses with probability at
+least $e^{-n(K+\epsilon)}(1-\alpha-o(1))$. Part (4) is the second-order expansion
+$\kappa=(1+r_0^2)(r_1-r_0)^2/(2(1-r_0^2)^2)+\dots$ in $r_1$.
+
+(5) Put $p=r_{1k}$ and $q=r_{0k}=p^{\varrho}$ with $\varrho=\varrho_k$. Then
+$\kappa=\tfrac12\log\frac{1-p^2}{1-q^2}+\frac{p(p-q)}{1-p^2}$ and
+\[
+\frac{d\kappa}{dp}=\frac{(p-q)\,\big[p(1+p^2)(1-q^2)-\varrho q(1-p^2)(1+pq)\big]}{p\,(1-p^2)^2(1-q^2)} .
+\]
+With $p=e^{-u}$ we have $1-p^2=2p\sinh u$ and $1-q^2=2q\sinh\varrho u$, so the bracket is
+$2pq\,[(1+p^2)\sinh\varrho u-(1+pq)\,\varrho\sinh u]$. If $\varrho>1$ then $q<p$, so $1+p^2>1+pq$, and
+$\sinh\varrho u>\varrho\sinh u$ because $\sinh$ is strictly convex on $[0,\infty)$ and vanishes at 0; both factors of the numerator are positive.
+If $\varrho<1$ both inequalities reverse and both factors are negative. So $\kappa$ increases with $p$, that is,
+decreases as $\Delta$ grows. As $p\to1$, $(1-p^2)/(1-q^2)\to1/\varrho$ and $p(p-q)/(1-p^2)\to(\varrho-1)/2$, so
+$\kappa\to\tfrac12(\varrho-1-\log\varrho)$. The bound on $I$ is the case $\beta_1\to\beta_0$, by (4).
+\end{proof}
+
+Finer sampling therefore raises the evidence of one change only up to a ceiling. For $\beta_0=1.5$ against $1.55$ on a
+ring of 256 stocks the ceiling is $0.557$ against $0.530$ at daily spacing, and $0.478$ against $0.451$ with the two
+members exchanged. So by part~(2) no spacing lets a test reach 95\% power at 5\% size with fewer than six changes. Over a fixed span of time the number of changes grows as $1/\Delta$, and the
+evidence with it: a continuously observed record of any length identifies $\beta$ through its quadratic variation,
+$\sigma^2\lambda_k^{s+\beta}$ per unit time.
+
+Table~\ref{tab:days} evaluates the theorem on a ring of 256 stocks with $s=-0.8$ and $\Delta=1$. The evidence is large
+because each of the 255 modes adds to it. For nearby members the number of changes needed grows like
+$(\beta_1-\beta_0)^{-2}$, with $I(\beta)$ close to 390 for $\beta$ between $1.2$ and $3$. The ceiling of part (5) is 412
+on this ring, so daily data carry 94 to 96 per cent of it. The ceiling does not involve $\beta$, which is why
+$I(\beta)$ changes so little. The bound of part (2) is not reached: the likelihood ratio test, which is the most powerful
+one, needs twelve daily changes for $\beta_0=1.5$ against $1.55$. Its exact power is $94.8\%$ after eleven changes and $96.2\%$
+after twelve (Fig.~\ref{fig:days}(b)).
+
+\begin{table}[t]\centering\small
+\caption{Evidence per day on a ring of 256 stocks ($\Delta=1$; $K$ does not depend on $\sigma$ or $s$), and the smallest
+number of day-to-day changes that part (2) of Theorem~\ref{thm:days} allows for 95\% power at 5\% size. It uses both
+inequalities; in every row the stronger one is that with $K'$, not shown.}
+\label{tab:days}
+\input{tables/days}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=\textwidth]{figs/days.pdf}
+\caption{Days of data, on the ring of 256 stocks. (a) The lower bound of Theorem~\ref{thm:days}(2) on the number of
+day-to-day changes needed for 95\% power at 5\% size (below the dashed line one change may be enough), truth $\beta=1.5$
+against the alternative $\beta'$; points are the rows of Table~\ref{tab:days} with $\beta_0=1.5$.
+(b) Power at 5\% size against the number of changes, $\beta=1.5$ against $1.55$: the likelihood ratio test (computed
+by inverting the characteristic function of the log-likelihood ratio), the bound for every test, and any test of one day. (c) Estimates of $\beta$ from 504 simulated
+days by the three routes of Section~\ref{sec:routes}, 200 panels each. Points are means for the mode routes and medians
+for dispersion, bars the 5th to 95th percentiles, dashed lines the truth.}
+\label{fig:days}
+\end{figure*}
+
+\needspace{9\baselineskip}
+\section{Roughness of dispersion}\label{sec:rough}
+
+\subsection{Any finite graph}
 \begin{lemma}\label{lem:sum}
-For every graph and every $\tau>0$, the increment $\Delta_\tau D=D(t+\tau)-D(t)$ satisfies
+For every $\tau>0$, the increment $\Delta_\tau D=D(t+\tau)-D(t)$ of $D=\tfrac1N\lVert X\rVert^2$ satisfies
 \begin{equation}\label{eq:sum}
 \Var(\Delta_\tau D)=\frac{4}{N^2}\sum_{k\ge2}v_k^2\big(1-e^{-2\lambda_k^{\beta}\tau}\big).
 \end{equation}
 \end{lemma}
 \begin{proof}
-For jointly Gaussian $a,b$ with variance $v$ and correlation $\rho$, $\Var(a^2)=2v^2$ and $\Cov(a^2,b^2)=2v^2\rho^2$, so
-$\Var(a^2-b^2)=4v^2(1-\rho^2)$. Apply this to $Y_k(t+\tau)$ and $Y_k(t)$ with $\rho=e^{-\lambda_k^{\beta}\tau}$ and add over the
-independent modes.
+For jointly normal $a,b$ with mean zero, variance $v$ and correlation $\rho$, $\Var(a^2-b^2)=4v^2(1-\rho^2)$. Apply
+this to $Y_k(t+\tau)$ and $Y_k(t)$ with $\rho=e^{-\lambda_k^{\beta}\tau}$ and add over the independent modes.
 \end{proof}
 
-\subsection{The law}
-The roughness exponent of $D$ is the $H$ in $\Var(\Delta_\tau D)\sim C\tau^{2H}$, up to slowly varying factors. In practice it is
-a slope over a range of lags. On a finite graph the slope depends on the lag, and its limits are fixed.
+The roughness exponent of $D$ is the $H$ in $\Var(\Delta_\tau D)\sim C\tau^{2H}$. On a finite graph it depends on the
+lag.
 
 \begin{lemma}\label{lem:cross}
-Let $H_N(\tau)=\tfrac12\,d\log\Var(\Delta_\tau D)/d\log\tau$ be the local exponent on a finite graph, and let
-$g(x)=x/(e^x-1)$. For every $\tau>0$,
+Let $H_N(\tau)=\tfrac12\,d\log\Var(\Delta_\tau D)/d\log\tau$ and $g(x)=x/(e^x-1)$. For every $\tau>0$,
 \begin{equation}\label{eq:cross}
-\tfrac12\,g\big(2\lambda_N^{\beta}\tau\big)\;\le\;H_N(\tau)\;\le\;\tfrac12\,g\big(2\lambda_2^{\beta}\tau\big).
+\tfrac12\,g\big(2\lambda_N^{\beta}\tau\big)\;\le\;H_N(\tau)\;\le\;\tfrac12\,g\big(2\lambda_2^{\beta}\tau\big),
 \end{equation}
-Hence $0<H_N(\tau)<\tfrac12$ at every lag, $H_N\to\tfrac12$ as $\tau\to0$ and $H_N\to0$ as $\tau\to\infty$.
+with equality on both sides if all nonzero eigenvalues are equal, as on the complete graph, and strict inequality
+otherwise. Hence $0<H_N(\tau)<\tfrac12$, $H_N\to\tfrac12$ as $\tau\to0$ and $H_N\to0$ as $\tau\to\infty$.
 \end{lemma}
 \begin{proof}
-Put $x_k=2\lambda_k^{\beta}\tau$. By \eqref{eq:sum}, $H_N(\tau)$ is half the average of $g(x_k)$ with the positive weights
-$v_k^2(1-e^{-x_k})$. The function $g$ decreases from $1$ to $0$.
+By \eqref{eq:sum}, $H_N(\tau)$ is half the average of $g(2\lambda_k^{\beta}\tau)$ with the positive weights
+$v_k^2(1-e^{-2\lambda_k^{\beta}\tau})$, and $g$ decreases strictly from 1 to 0.
 \end{proof}
 
-A plateau at another value can therefore only lie between these two ends. The next assumption says which large graphs have one.
-
+\subsection{The law on large graphs}
 \begin{assumption}\label{ass:dos}
-As $N\to\infty$ the eigenvalues have a limiting density $\rho(\lambda)=\lambda^{d_s/2-1}\ell(\lambda)$ on $(0,\Lambda]$, with $\ell$
-slowly varying at zero and integrable on every $[\delta,\Lambda]$; the fractions of eigenvalues in intervals $[a,b]\subset(0,\Lambda]$
-converge to the integrals of $\rho$. The sum
-$N\Var(\Delta_\tau D)$ converges to the corresponding integral whenever that integral is finite.
+As $N\to\infty$ the eigenvalues have a limiting density $\rho(\lambda)=\lambda^{d_s/2-1}\ell(\lambda)$ on
+$(0,\Lambda]$, with $\ell$ slowly varying at zero and integrable on every $[\delta,\Lambda]$; the fractions of
+eigenvalues in intervals $[a,b]\subset(0,\Lambda]$ converge to the integrals of $\rho$, and $N\Var(\Delta_\tau D)$
+converges to the corresponding integral whenever that is finite.
 \end{assumption}
-The number $d_s$ is the \emph{spectral dimension}. It is 1 for a ring, where the assumption is the convergence of a Riemann sum, and
-$d$ for a periodic lattice in $d$ dimensions.
+The number $d_s$ is the \emph{spectral dimension}: 1 for a ring, $d$ for a periodic lattice in $d$ dimensions.
 
 \begin{theorem}[Roughness law]\label{thm:law}
-Let Assumption~\ref{ass:dos} hold, let $V(\tau)=\lim_N N\Var(\Delta_\tau D)$ and put
+Let Assumption~\ref{ass:dos} hold with $\ell(\lambda)\to\ell_0\in(0,\infty)$ as $\lambda\to0$, and put
 \begin{equation}\label{eq:H}
-\theta=1-\frac{d_s+8\gamma}{4\beta}.
+\theta=1-\frac{d_s+8\gamma}{4\beta},\qquad H=\min\big\{\tfrac12,\max\{0,\theta\}\big\}.
 \end{equation}
-\begin{enumerate}
-\item If $0<\theta<\tfrac12$, then $H=\lim_{\tau\to\infty}\log V(\tau)/(2\log\tau)$ equals $\theta$: as $\tau\to\infty$,
+Then for every $\beta>0$, every $\gamma$ and every $c>0$,
+\[
+\lim_{\tau\to\infty}\;\lim_{N\to\infty}\frac{\Var(\Delta_{c\tau}D)}{\Var(\Delta_{\tau}D)}=c^{2H}.
+\]
+If $0<\theta<\tfrac12$, then $V(\tau)=\lim_N N\Var(\Delta_\tau D)$ satisfies, as $\tau\to\infty$,
 \begin{equation}\label{eq:const}
-V(\tau)\sim\frac{\sigma^4}{\beta}\,2^{2\theta}\,\frac{\Gamma(1-2\theta)}{2\theta}\;\tau^{2\theta}\,\ell\big(\tau^{-1/\beta}\big).
+V(\tau)\sim\frac{\sigma^4}{\beta}\,2^{2\theta}\,\frac{\Gamma(1-2\theta)}{2\theta}\;\tau^{2\theta}\,\ell\big(\tau^{-1/\beta}\big),
 \end{equation}
-\item If $\theta<0$, then $V(\tau)$ tends to a finite constant and $H=0$.
-\item If $\theta>\tfrac12$, then $V(\tau)=\infty$, and on finite graphs
-$\Var(\Delta_{c\tau}D)/\Var(\Delta_{\tau}D)\to c$ as $N\to\infty$ for all $c,\tau>0$, so $H=\tfrac12$.
-\end{enumerate}
+and this part holds for every slowly varying $\ell$.
 \end{theorem}
 
-The proof substitutes $u=2\lambda^{\beta}\tau$ in the integral (Appendix~\ref{app:law}). Slowly varying corrections
-to the density change the prefactor and not the exponent, so the graph need not have an exact power-law spectrum. The boundary
-values $\theta=0$ and $\theta=\tfrac12$ are not treated. On a large finite graph the law is seen at lags well inside
-$(\Lambda^{-\beta},\lambda_2^{-\beta})$. At shorter lags every mode is still moving and the exponent is near $\tfrac12$. At
-longer lags every mode is forgotten and it is near $0$ (Lemma~\ref{lem:cross}).
+The proof (Appendix~\ref{app:law}) substitutes $u=2\lambda^{\beta}\tau$ in the limiting integral. On a large finite
+graph the law shows at lags well inside $(\Lambda^{-\beta},\lambda_2^{-\beta})$. At shorter lags every mode is still
+moving, at longer lags every mode is forgotten, and the exponent runs from $\tfrac12$ to $0$ (Lemma~\ref{lem:cross}).
+At $\beta=1.4$ and $\gamma=0.3$ the law predicts $0.393$. On a ring of $10^6$ nodes the local exponent of the exact sum
+\eqref{eq:sum} is $0.496$ at $\tau=10^{-2}$ and between $0.391$ and $0.392$ from $\tau=10^2$ to $10^4$
+(Fig.~\ref{fig:law}(d)). At $\tau=10^4$ the sum is $0.997$ times the right side of \eqref{eq:const}, and $1.000$
+times for $(\beta,\gamma)=(1,0.25)$.
 
-Fig.~\ref{fig:summary}(a) and Fig.~\ref{fig:window}(c) show this with no simulation, by evaluating \eqref{eq:sum} on rings.
-At $\beta=1.4$ and $\gamma=0.3$ the law predicts $0.393$. On a ring of $10^6$ nodes the local exponent is $0.496$ at
-$\tau=10^{-2}$ and between $0.391$ and $0.392$ from $\tau=10^2$ to $10^4$.
-
-\begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figs/window.pdf}
-\caption{The law over its two exponents, for a ring ($d_s=1$). (a) The value of $\theta$ in \eqref{eq:H}. Shaded blue: $0<\theta<\tfrac12$, where $H=\theta$; white lines are
-contours of $H$. Elsewhere $H=\tfrac12$ (below) or $H=0$ (above). The dashed line holds the systems with $2\gamma-\beta=-0.8$; the circles are the four members
-used in this paper; the square and triangles are the cases of (c); small dots are the 37 simulated systems of Fig.~\ref{fig:family}. (b) Roughness along the
-dashed line. Line: \eqref{eq:Hbeta}, held at $\tfrac12$ below $\beta_0=1.1$. Points: local exponent of the exact sum at $\tau=10^3$ on a ring of $10^6$ nodes.
-(c) Inside and outside the window, for $\beta=1$ on the same ring. Only a value of $\theta$ between $0$ and $\tfrac12$ is a plateau.}
-\label{fig:window}
-\end{figure*}
-
-\subsection{The blind spot}
-\begin{theorem}[One covariance, every roughness]\label{thm:blind}
-Let Assumption~\ref{ass:dos} hold. Fix $\sigma$ and a value of $s$ with $d_s+4s<0$. For each $\beta>\beta_0=-\tfrac12(d_s+4s)$ let $\gamma=\tfrac12(\beta+s)$. On
-each finite graph all these systems have the same covariance matrix
-\begin{equation}\label{eq:cov}
-\Cov(X)=\frac{\sigma^2}{2}\sum_{k\ge2}\lambda_k^{\,s}\,u_ku_k^\top,
-\end{equation}
-and their roughness exponents are
-\begin{equation}\label{eq:Hbeta}
-H(\beta)=-\frac{d_s+4s}{4\beta},
-\end{equation}
-which decreases from $\tfrac12$ to $0$ and takes every value in between once.
-\end{theorem}
+\begin{corollary}[The family]\label{cor:family}
+In the family with $d_s+4s<0$ put $\beta_*=-\tfrac12(d_s+4s)$. Then $H=\tfrac12$ for $\beta\le\beta_*$ and
+$H=\beta_*/(2\beta)$ for $\beta>\beta_*$, so every value in $(0,\tfrac12)$ is taken by exactly one member. If
+$d_s+4s\ge0$, every member has $H=0$.
+\end{corollary}
 \begin{proof}
-By \eqref{eq:acf} the variances depend on $(\beta,\gamma)$ only through $s$, which gives \eqref{eq:cov}. Putting $8\gamma=4\beta+4s$ in
-\eqref{eq:H} gives \eqref{eq:Hbeta}, and $0<H<\tfrac12$ is the condition $\beta>\beta_0$. Theorem~\ref{thm:law} applies.
+With $8\gamma=4\beta+4s$, \eqref{eq:H} gives $\theta=-(d_s+4s)/(4\beta)$.
 \end{proof}
 
-The vector $X(t)$ at any single time is Gaussian with mean zero and this covariance, so its distribution is the same on the
-whole family. Eigenvalues, principal components and factor counts of $\Cov(X)$ therefore take one value. A longer sample does
-not help them: each system is stationary and ergodic, and the sample covariance matrices of any two members converge to the
-same limit. Only their sampling errors differ, and those reflect time dependence. Nothing in this depends on the form \eqref{eq:ou} beyond the fact that
-the covariance depends on $(\beta,\gamma)$ through one number and the memory does not.
-
-The blind spot belongs to the \emph{contemporaneous} matrix. By \eqref{eq:acf}, one lagged covariance matrix
-reveals $\lambda_k^{\beta}$ and separates the family. The use of roughness is that it is one number, does not require
-the modes to be estimated, and is the same in every basis. Fig.~\ref{fig:family} shows the two sides of the theorem for a ring of 256 nodes, and Fig.~\ref{fig:window}(a,b) the family among all
-$(\beta,\gamma)$.
+So when $s<-d_s/4$ one covariance matrix goes with every roughness between $0$ and $\tfrac12$ (Fig.~\ref{fig:law}(a,b)). Roughness separates only
+the members above $\beta_*$, while one lag separates all of them (Theorem~\ref{thm:blind}).
+If $s\le-d_s/2$, as at the value $s=-0.8$ used on rings, the average residual variance grows without bound with the
+size of the graph, and only its increments have a large-graph limit.
 
 \begin{figure*}[t]\centering
-\includegraphics[width=\textwidth]{figs/family.pdf}
-\caption{The blind spot and its removal. (a) Eigenvalues of the covariance matrix for four members of the family with $s=-0.8$ on a ring of
-256 nodes, relative to the largest. The curves coincide. (b) Time $\lambda_k^{-\beta}$ that each mode takes to forget, in the colours of (a). (c) Measured against true $H$ in 37
-simulated systems on rings. Dashed: equality; solid: least-squares line. (d) Recovery of $\beta$ by \eqref{eq:ident} in the same systems, with $d_s$ and $s$ known and $H$ measured.
-The dashed line is equality. Points in (c) and (d) are shaded by the true $H$.}
-\label{fig:family}
+\includegraphics[width=\textwidth]{figs/law.pdf}
+\caption{The law over its two exponents, for a ring ($d_s=1$). (a) The value of $\theta$ in \eqref{eq:H}. Shaded blue:
+$0<\theta<\tfrac12$, where $H=\theta$; white lines are contours of $H$; elsewhere $H=\tfrac12$ (below) or $H=0$
+(above). The dashed line holds the family with $s=-0.8$, with the four members of Fig.~\ref{fig:principle}; the square
+and triangles are the cases of (c). (b) Roughness along the dashed line: the law, and points from the exact sum at
+$\tau=10^3$ on a ring of $10^6$ nodes. (c) Local exponent inside and outside the window, $\beta=1$, same ring.
+(d) Local exponent on rings of $10^2$, $10^4$ and $10^6$ nodes for $\beta=1.4$, $\gamma=0.3$; the dotted line marks the
+time at which the ring of 100 has forgotten its slowest mode.}
+\label{fig:law}
 \end{figure*}
 
-\subsection{Roughness fills the gap}
-\begin{corollary}[Identification]\label{cor:ident}
-In the setting of Theorem~\ref{thm:blind}, if $0<H<\tfrac12$, then $d_s$, $s$ and $H$ determine the exponents:
-\begin{equation}\label{eq:ident}
-\beta=-\frac{d_s+4s}{4H},\qquad \gamma=\frac{\beta+s}{2}.
-\end{equation}
-\end{corollary}
-This is \eqref{eq:Hbeta} solved for $\beta$. The graph supplies $d_s$, the covariance then supplies $s$ through
-\eqref{eq:cov}, and roughness supplies the rest. The map is exact and also shows its
-own weakness. Because $\beta$ is proportional to $1/H$, a small relative error in $H$ passes to $\beta$ in full. An error
-of $0.02$ on an exponent of $0.05$ is an error of 40\%, and $\beta$ is then badly determined.
+\subsection{Two routes to the memory}\label{sec:routes}
+Table~\ref{tab:routes} puts the two identifications side by side on the ring of 256 stocks, with 200 simulated panels
+per case. The mode routes fit $\beta$ by maximum likelihood to the day-to-day changes of all 255 modes, once with the
+covariance known and once with only the graph, leaving each mode's innovation variance free. The dispersion route fits
+$H$ to the variance of the increments of $D$ over lags 1 to 40 and sets $\beta=2.2/(4H)$, which is
+Corollary~\ref{cor:family} solved for $\beta$; it uses $d_s=1$ and $s=-0.8$.
 
-Simulations agree. On 37 systems with known $d_s$ and $s$, the mean absolute error of the
-recovered $\beta$ is $0.122$ and the median is $0.079$, and the large errors belong to small $H$ (Fig.~\ref{fig:family}(d)). Measured
-exponents are also pulled towards the middle, with a slope of $0.76$ against the true ones, probably because the lags available on a small graph reach
-into both crossovers (Fig.~\ref{fig:family}(c)).
+With the covariance known, the error after 504 days is about $0.002$, which is $1/\sqrt{503\,I(\beta)}$ with the Fisher
+information of Theorem~\ref{thm:days}(4). With only the graph it is $0.013$ to $0.033$. From dispersion it is $0.27$ to
+$0.83$. Part of that is bias, which more data does not remove: over lags 1 to 40 on this ring the exact sum
+\eqref{eq:sum} has a slope that gives $\beta=1.33$, $1.56$, $2.10$ and $3.20$ instead of $1.2$, $1.5$, $2$ and $3$.
+Nor do the usual intervals help: 95\% circular block-bootstrap intervals for $H$, with blocks of 10 days, cover the
+value of the law in only 16\% to 77\% of panels. If the modes can be computed, use them. Dispersion is what remains when only
+the daily spread is recorded, and it needs $d_s$, $s$, long lags and a large graph.
 
-%=====================================================================
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{Estimating $\beta$ from simulated panels of 504 and 5{,}040 days (ring of 256 stocks, $s=-0.8$, 200 panels
+each). ``Known'' and ``graph'' are the two mode routes; errors are root-mean-square. ``Cover'' is the share of 95\%
+bootstrap intervals for $H$ that contain the value of the law. The row $\infty$ is what the lag window gives with
+unlimited data. At $\beta=1.2$ and 504 days, 2.5\% of panels give $H$ outside $(0,\tfrac12)$ and are left out.}
+\label{tab:routes}
+\input{tables/routes}
+\end{table}
+
 \section{Measuring the dimension}\label{sec:dim}
 
-To use the law on returns one needs $d_s$, and the graph itself is not observed. A common route builds it from the correlation matrix $C$
-of the returns: weights $|C|$, the normalized Laplacian, and the decay of its heat trace $\sum_ke^{-\lambda_kt}$, which behaves like
-$t^{-d_s/2}$ on a large graph. The estimate is $-2$ times a typical slope of $\log P$ against
-$\log t$, where
+To use the law on returns one needs $d_s$, and the graph itself is not observed. The route taken here builds one from the
+correlation matrix $C$ of the returns: weights $|C|$ between different stocks, the normalized Laplacian, and the decay of
+its heat trace $\sum_ke^{-\lambda_kt}$, which behaves like $t^{-d_s/2}$ on a large graph. The estimate is $-2$ times a
+typical local slope of $\log P$ against $\log t$ (the lower quartile of the slopes that lie near their median), where
 \begin{equation}\label{eq:heat}
 P(t)=\sum_{k\ge2}w_ke^{-\lambda_kt},\qquad \frac1{\lambda_N}\le t\le\frac1{\lambda_2},
 \end{equation}
-with $w_k=1$ except for weights of one half at the two ends.
+with $w_k=1$ except for weights of one half at the two ends. On equity windows the smallest eigenvalues get $w_k=0$
+when a large gap separates them from the rest.
 
 \begin{proposition}[Confined around two]\label{prop:two}
-Let $\kappa=\lambda_N/\lambda_2$. For any nonnegative weights, not all zero, and at every $t$ in \eqref{eq:heat}, the local slope satisfies
+Let $w_k\ge0$ not all zero, $\kappa_\lambda=\lambda_N/\lambda_2$ and $S(t)=-2\,d\log P/d\log t$. On the range in
+\eqref{eq:heat},
 \begin{equation}\label{eq:two}
-\frac{2}{\kappa}\;\le\;-2\,\frac{d\log P}{d\log t}\;\le\;2\kappa .
+\frac{2}{\kappa_\lambda}\;\le\;S(t)\;\le\;2\kappa_\lambda,
 \end{equation}
-The same bounds hold for a least-squares slope over any set of points in that range.
+and $S(t)=2$ for some $t$ in the range. A least-squares slope over any set of points in the range obeys the same bounds.
 \end{proposition}
 \begin{proof}
-The local slope is $2t\,\sum_kw_k\lambda_ke^{-\lambda_kt}/\sum_kw_ke^{-\lambda_kt}$, which is $2t$ times an average of the $\lambda_k$. The average lies in $[\lambda_2,\lambda_N]$ and $t$ in
-$[1/\lambda_N,1/\lambda_2]$. A least-squares slope is a weighted average of local slopes with nonnegative weights.
+$S(t)$ is $2t$ times an average of the $\lambda_k$, which lies in $[\lambda_2,\lambda_N]$; this gives \eqref{eq:two}.
+At $t=1/\lambda_N$ it follows that $S\le2$, at $t=1/\lambda_2$ that $S\ge2$, and $S$ is continuous. A least-squares
+slope is a weighted average, with nonnegative weights, of the slopes between pairs of points, and each of these is a local
+slope by the mean value theorem.
 \end{proof}
 
-On a lattice $\kappa$ grows without limit and the bounds say nothing. A correlation graph can be very different. Every stock
-is linked to every other, and if the correlations are of similar size the nonzero eigenvalues bunch together. When all
-correlations are equal they coincide, $\kappa=1$, and the slope is exactly 2. Density alone is not enough: two groups of stocks
-with almost no correlation between them give a small $\lambda_2$ and a large $\kappa$.
+The constants cannot be improved. With all the weight on one end they are attained. With the weights of the estimator,
+as $m\to\infty$, $S(1/\lambda_N)$ tends to $2/\kappa_\lambda=1$ on the complete bipartite graph $K_{m,m}$, and
+$S(1/\lambda_2)$ tends to $2\kappa_\lambda$ on two cliques of $m$ stocks joined by uniform weak links.
 
-Fig.~\ref{fig:estimator} tests this. I simulated \eqref{eq:ou} for 504 days on lattices of one, two and three dimensions with
-about 216 nodes and applied the estimator to the returns, with equally weighted shrunk correlations. The median estimates are
-$2.05$, $2.01$ and $1.96$. Two factor models with no graph at all give $2.00$ and $2.08$. On the true lattices, which the returns do not reveal, the same estimator gives $1.10$, $2.51$ and $1.65$, so at this size it is rough even with the right graph. The median $\kappa$ runs from $1.15$ to
-$1.47$ and no panel exceeds $1.53$. Proposition~\ref{prop:two} alone shows that in these panels the estimator could not have
-returned the true dimension 1 ($\kappa<2$) or 3 (where $\kappa<1.5$). The estimates lie much closer to 2 than the bounds
-require. In the 865 sector windows of U.S.\ stocks used below, 90\% of the main estimates lie between $1.95$ and $2.02$. There the
-graphs are small, 14 to 41 stocks, and the correlations are weighted towards recent days.
+On a lattice $\kappa_\lambda$ grows without limit with the size, and the bounds say nothing. A correlation graph can be very
+different. Every stock is linked to every other, and if the correlations are of similar size the nonzero eigenvalues
+bunch together. When all correlations are equal they coincide, $\kappa_\lambda=1$, and the slope is exactly 2. Density
+alone is not enough: two groups of stocks with almost no correlation between them give a small $\lambda_2$ and a large
+$\kappa_\lambda$.
+
+Fig.~\ref{fig:estimator} tests this. I simulated \eqref{eq:ou} for 504 days on lattices of one, two and three
+dimensions with about 216 nodes, with $\beta=1$ and $\gamma$ set so that the law gives $H=0.15$, and applied the estimator
+to the returns, with equally weighted shrunk correlations.
+The median estimates are $2.05$, $2.01$ and $1.96$. Two factor models with no graph give $2.00$ and $2.08$. On the true
+lattices, which the returns do not reveal, the same estimator gives $1.10$, $2.51$ and $1.65$, so at this size it is
+inaccurate even with the right graph. The median $\kappa_\lambda$ runs from $1.15$ to $1.47$ and no panel exceeds $1.53$.
+Proposition~\ref{prop:two} alone shows that no panel of the one-dimensional lattice could have returned 1 and no panel
+of the three-dimensional lattice could have returned 3: there $\kappa_\lambda$ stays below $1.52$ and $1.33$. In the 865 sector windows of U.S.\ stocks used below, 91\% of the
+main estimates lie between $1.95$ and $2.02$. There the graphs are small, 15 to 42 stocks, and the correlations are
+weighted towards recent days.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/estimator.pdf}
-\caption{Heat-trace estimates of the spectral dimension. (a) Share of Laplacian eigenvalues below $\lambda$, for periodic lattices of dimension 1, 2 and 3
-(light to dark) and for the graphs built from the correlations of 504 simulated days on them (blue; first of 20 panels). (b) Local slope of the heat trace \eqref{eq:heat}
-over its range of $t$, in the same colours; on the correlation graphs the range is very short. (c) Estimates of $d_s$: on the exact lattice (circles), and the median of 20
-simulated panels from returns (squares, with the range), including two factor models with no graph (1F, 3F). Dashed: the true value. (d) The main estimate of Section~\ref{sec:design} in the 865
-U.S.\ sector windows.}
+\caption{Heat-trace estimates of the spectral dimension. (a) Share of Laplacian eigenvalues below $\lambda$, for
+periodic lattices of dimension 1, 2 and 3 (orange, light to dark) and for the graphs built from the correlations of 504
+simulated days on them (blue; first of 20 panels). (b) The slope $S(t)$ of Proposition~\ref{prop:two} over its range,
+in the same colours. Every curve passes through 2 (solid line). (c) Estimates of $d_s$: on the true lattice (circles),
+and the median of 20 simulated panels from returns (squares; the panels of a case differ by less than $0.08$), including
+two factor models with no graph (1F, 3F). Dashed: the true value. (d) The main estimate of Section~\ref{sec:design} in the 865 U.S.\ sector windows.}
 \label{fig:estimator}
 \end{figure*}
 
-This undoes the most direct use of the law. Earlier versions compared measured roughness with $\tfrac12-\widehat d_s/4$, the law at
-$\beta=1$ and $\gamma=\tfrac14$, plus a correction $(c+a/\sqrt n)/4$ fitted in the same window to the measured roughness of the
-other sectors ($n$ is the number of nonzero eigenvalues), and read the difference as a sign of misspecification. With
-$\widehat d_s$ held near 2, the first part is close to zero in every sector, and negative in 19\% of the windows. What
-remains of the prediction is the fitted correction (median $0.047$, against a median measured roughness of $0.050$).
+This undoes the most direct use of the law. Earlier versions compared measured roughness with $\tfrac12-\widehat d_s/4$,
+the law at $\beta=1$ and $\gamma=\tfrac14$, plus a correction $(c+a/\sqrt n)/4$ fitted in the same window to the measured
+roughness of the other sectors ($n$ is the number of nonzero eigenvalues), and read the difference as a sign of
+misspecification. With $\widehat d_s$ held near 2, the first part is close to zero in every sector, and negative in 19\%
+of the windows. What remains of the prediction is the fitted correction (median $0.047$, against a median measured
+roughness of $0.050$).
 
-The uncorrected exponent $\tfrac12-\widehat d_s/4$ also fails a synthetic check. It uses 40 sectors simulated on rings, so that
-$d_s=1$ in all of them, with $\beta=1$ and $\gamma$ drawn between $0.12$ and $0.30$. The estimate then moves only with the
-dynamics and noise, and the rank correlation of $\tfrac12-\widehat d_s/4$ with measured roughness is $-0.71$, strong and with the wrong
-sign. A test statistic built from the same difference has a further problem of size, described in Appendix~\ref{app:size}.
+The uncorrected exponent $\tfrac12-\widehat d_s/4$ also fails a synthetic check. It uses 40 sectors simulated on rings,
+so that $d_s=1$ in all of them, with $\beta=1$ and $\gamma$ drawn between $0.12$ and $0.30$. The estimate then moves
+only with the dynamics and noise, and the rank correlation of $\tfrac12-\widehat d_s/4$ with measured roughness is
+$-0.71$, strong and with the wrong sign. Those versions also divided the difference by a block-bootstrap standard error
+\citep{kunsch1989} and compared the ratio with a normal distribution. On eight designs simulated from \eqref{eq:ou} with
+$\beta=1$ that test rejects 22\% to 88\% of the time at a nominal 5\% level, and 0\% to 18\% with critical values
+simulated from the same design, so it should not be used.
 
-%=====================================================================
-\section{Does geometry forecast dispersion risk?}\label{sec:forecast}
+\section{Geometry features and dispersion risk}\label{sec:forecast}
 
-The features could still carry information that is useful for forecasting, whatever their interpretation. This is the question the earlier
-versions answered with yes.
+The features could still carry information that is useful for forecasting, whatever their interpretation. This is the
+question the earlier versions answered with yes.
 
 \subsection{Design}\label{sec:design}
-The main sample has U.S.\ stocks in 11 sectors, 2010--2025, between 262 and 320 per forecast date. Every 42 trading days, each sector is described by its previous 504 days. The targets are
-measured over the following 252 days, or fewer at the end of the sample, after a gap of two days. There are 865 sector windows on 83 dates. The main target
-is the \emph{volatility of dispersion}, the standard deviation of the daily cross-sectional standard deviation of returns. The second is its average. Five other
-targets serve as controls.
+The main sample has U.S.\ stocks in 11 sectors, 2010--2025, between 262 and 320 per forecast date. Every 42 trading
+days, each sector is described by its previous 504 days. The targets are measured over the following 252 days, or fewer
+at the end of the sample, after a gap of two days. There are 865 sector windows on 83 dates. The main target is the
+\emph{volatility of dispersion}, the standard deviation of the daily cross-sectional standard deviation of returns. The
+second is its average. Five other targets serve as controls.
 
-Two ridge regressions are compared. The baseline has 27 features: past volatility, return, drawdown and beta, statistics of correlations, eigenvalues and eigenvectors, and
-dimension estimates from seven graph constructions (two of which coincide) with their spread. The full model adds the \emph{geometry block}: the main dimension estimate with its fit
-quality, measured and predicted roughness, their raw and absolute differences and the fitted correction. This is 15 features in
-the first sample, two of them a standardized difference and its standard error, and 13 in the other two samples, which lack
-these two. I also report the simplest forecast, the last observed value of the target.
+Two ridge regressions are compared. The baseline has 27 features: past volatility, return, drawdown and beta, statistics
+of correlations, eigenvalues and eigenvectors, and dimension estimates from seven graph constructions (two of which
+coincide) with their spread. The full model adds the \emph{geometry block}: the main dimension estimate with its fit
+quality, measured and predicted roughness, the spreads of the dimension and roughness estimates over the sub-windows,
+the difference of measured and predicted roughness (signed, absolute and negated absolute) and the coefficients of the
+fitted correction. These are 13 features; the first sample has two more, a standardized difference and its standard
+error. I also report the simplest forecast, the last observed value of the target.
 
-The main dimension estimate and the measured roughness are trimmed means over 15 estimates: five 252-day sub-windows, each
-with correlations weighted with half-lives of 5, 10 and 21 days. Roughness is measured on the returns themselves, from the
-logarithm of three measures of their daily cross-sectional spread, at lags of 1 to 40 days. It is a proxy for the exponent
-of $D$ in Section~\ref{sec:theory}.
+The main dimension estimate and the measured roughness are trimmed means over 15 estimates: five 252-day sub-windows,
+each with correlations weighted with half-lives of 5, 10 and 21 days. Roughness is measured on the returns themselves,
+from the logarithm of three measures of their daily cross-sectional spread, at lags of 1 to 40 days. It is a proxy for
+the exponent of $D$ in Section~\ref{sec:rough}.
 
-Errors are absolute. The gain averages errors within dates first. The interval and $p$-value use all sector windows and allow for dependence within dates and within
-sectors \citep{cgm2011}. All $p$-values are one-sided, for the hypothesis that geometry helps. These intervals do not allow for
-dependence between different sectors on different dates, which overlapping targets create, and they rest on only 7 or 11
-sector clusters \citep{cameron2015}. They are probably too narrow.
+Errors are absolute. The gain averages errors within dates first. The interval and $p$-value use all sector windows and
+allow for dependence within dates and within sectors \citep{cgm2011}. All $p$-values are one-sided, for the hypothesis
+that geometry helps. These intervals do not allow for dependence between different sectors on different dates, which
+overlapping targets create, and they rest on only 7 or 11 sector clusters \citep{cameron2015}. They are probably too
+narrow.
 
 \subsection{Which targets are known}
-The corrected rule trains on an earlier date only if its target period has ended. Fig.~\ref{fig:timing}(a) shows
-one forecast date. The previous six dates have targets that are still running, and they share up to 210 of the 252 days that are to be
-forecast. A model trained on them has seen most of the answer. The two-day gap between features and targets does not prevent this, since
-it separates each target from its own features and not from the forecast date.
+The corrected rule trains on an earlier date only if its target period has ended. Fig.~\ref{fig:timing}(a) shows one
+forecast date. The previous six dates have targets that are still running, and they share up to 210 of the 252 days
+that are to be forecast. A model trained on them has seen most of the answer. The two-day gap between features and
+targets does not prevent this, since it separates each target from its own features and not from the forecast date.
 
 \begin{figure*}[t]\centering
 \includegraphics[width=\textwidth]{figs/timing.pdf}
-\caption{The correction. (a) Periods covered by the training targets used on one forecast date, U.S.\ sectors. Orange targets had not ended; their dark parts are days that are to be
-forecast. (b) Reduction in error from adding the geometry block, for seven targets in three samples: all earlier dates (old rule), the latest dates (control) and known
-targets only, with the 95\% interval of the last, which is for the average over sector windows. (c) Reduction in error from using the full model in place of the last
-observed value, with known targets only.}
+\caption{The correction. (a) Periods covered by the training targets used on one forecast date, U.S.\ sectors. Orange
+targets had not ended; their dark parts are days that are to be forecast. (b) Reduction in error from adding the
+geometry block, for seven targets in three samples: all earlier dates (old rule), the latest dates (control) and known
+targets only, with the 95\% interval of the last, which is for the average over sector windows. (c) Reduction in error
+from using the full model in place of the last observed value, with known targets only.}
 \label{fig:timing}
 \end{figure*}
 
 \subsection{Results}
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{3.2pt}
-\caption{Error removed by the geometry block (percent). ``All'' trains on every earlier date, as version 3.1 did. ``Recent'' makes the same forecasts as ``known only'' from as many
-training dates, but takes the latest ones. The interval is for the average over sector windows, which differs slightly from the gain. The column ``all'' is scored on six more dates than the next two. The last column compares the full model with repeating the last observed value.}
+\caption{Error removed by the geometry block (percent). ``All'' trains on every earlier date, as version 3.1 did.
+``Recent'' makes the same forecasts as ``known only'' from as many training dates, but takes the latest ones. The
+interval is for the average over sector windows, which differs slightly from the gain. The column ``all'' is scored on
+six more dates than the next two. The last column compares the full model with repeating the last observed value.}
 \label{tab:gain}
 \input{tables/gain}
 \end{table}
 
-I evaluate three samples: the main one, 203 other U.S.\ stocks in the same 11 sectors, and European stocks in seven sectors
-(at most 86 per date, from a list of 120 in eleven sectors; sectors with fewer than ten usable names are left out). Table~\ref{tab:gain} gives the two dispersion targets.
-The old rule gives $5.4\%$ and $6.7\%$ in the first and third samples, as published. The second had to be rebuilt, because five of its 208 stocks can no longer
-be downloaded, and its gain is $0.0\%$ where version 3.1 had $1.6\%$.
+I evaluate three samples: the main one, 203 other U.S.\ stocks in the same 11 sectors, and European stocks in seven
+sectors (at most 86 per date, from a list of 120 in eleven sectors; sectors with fewer than ten usable names are left
+out). Table~\ref{tab:gain} gives the two dispersion targets. The old rule gives $5.4\%$ and $6.7\%$ in the first and third
+samples, as published. The second had to be rebuilt, because five of its 208 stocks can no longer be downloaded, and its
+gain is $0.0\%$ where version 3.1 had $1.6\%$.
 
-With known targets only, the gain in the main target is $-0.2\%$, $-3.4\%$ and $-3.7\%$, with one-sided $p$-values of $0.53$, $0.80$ and $0.80$. No interval in the table excludes zero.
-Over all seven targets and three samples, the geometry block makes the forecast worse in 20 of 21 cases.
+With known targets only, the gain in the main target is $-0.2\%$, $-3.4\%$ and $-3.7\%$, with one-sided $p$-values of
+$0.53$, $0.80$ and $0.80$. No interval in the table excludes zero. Over all seven targets and three samples, the
+geometry block makes the forecast worse in 20 of 21 cases.
 
-The corrected rule also leaves less data to train on. The control in the column ``recent'' shows that this is not the reason. It
-makes the same forecasts from the same number of training dates, but takes the latest ones, and six of them have unfinished
-targets. The gains of the old rule come back: $5.6\%$, $-0.1\%$ and $5.9\%$. Both rules that give the gains use the unfinished
-targets, which a forecaster does not have.
+The corrected rule also leaves less data to train on. The control in the column ``recent'' shows that this is not the
+reason. It makes the same forecasts from the same number of training dates, but takes the latest ones, and six of them
+have unfinished targets. The old gains come back, at $5.6\%$ and $5.9\%$ in the first and third samples; the second has
+none under either rule ($-0.1\%$). Both rules that give the gains use unfinished targets, which a forecaster does not have.
 
-The full model suffers too (Fig.~\ref{fig:timing}(c)). In the main sample it seemed to beat the last observed value by 24\%, and it is in fact 9\% worse. In the other two samples it is 22\% and 40\% worse.
-Dispersion is persistent, and on known data these regressions do worse than simply repeating it.
+The full model loses too on the main target (Fig.~\ref{fig:timing}(c)). In the main sample it seemed to beat the last observed value by
+24\%, and it is in fact 9\% worse. In the other two samples it is 21\% and 40\% worse. Dispersion is persistent, and on
+known data these regressions do worse than simply repeating it.
 
-Version 3.1 fixed in advance what would count against its claim in a new sample: a negative gain on the main target, or a control target that gains as much as the dispersion targets. By the first
-criterion all three samples count against it, including the one on which that version was developed.
+Version 3.1 fixed in advance what would count against its claim in a new sample: a negative gain on the main target, or
+a control target that gains as much as the dispersion targets. By the first criterion all three samples count against
+it, including the one on which that version was developed.
 
-%=====================================================================
-\section{Are the modes there?}\label{sec:modes}
+\section{The modes in equity residuals}\label{sec:modes}
 
-The theory assumes the modal model and the forecasts do not. A direct test on 132 sector windows of the second sample projects market-adjusted returns on
-the eigenvectors of their correlation graph and checks three implications. Reversion rates should grow like $\lambda_k^{\beta}$, and the
-regression that tests this has a median $R^2$ of $0.07$. Noise should grow like $\lambda_k^{\gamma}$, and the median $R^2$ is $0.06$. Modes should be independent, and the
-squares of most tested mode pairs are significantly correlated (in the median window, 86\% of pairs among the twelve
-lowest-frequency modes and 89\% among twelve modes of the upper half), as they would be under common volatility.
+The theory assumes the modal model and the forecasts do not. A direct test on 132 sector windows of the second sample, as first downloaded with all 208
+stocks,
+projects market-adjusted returns on the eigenvectors of their correlation graph and checks three implications.
+Reversion rates should grow like $\lambda_k^{\beta}$, and the regression that tests this has a median $R^2$ of $0.07$.
+Noise should grow like $\lambda_k^{\gamma}$, and the median $R^2$ is $0.06$. Modes should be independent, and the squares
+of most tested mode pairs are significantly correlated (in the median window, 86\% of pairs in the lower half of
+the modes and 89\% of pairs in the upper half), as they would be under common volatility.
 
-The model fails on all three. It is a setting in which the blind spot can be proved and roughness computed. It is not a
-description of equity residuals, and Corollary~\ref{cor:ident} should not be used to read $\beta$ and $\gamma$ off stock data.
-The inversion was attempted on the four of the 132 windows with enough roughness, and gave a median $\beta$ of $-4.4$, which is not admissible.
+The model fails on all three. It is a setting in which the blind spot can be proved and priced. It does not describe
+equity residuals. Neither \eqref{eq:lag} nor Corollary~\ref{cor:family} should be used to read $\beta$
+off stock data. The inversion of the law was attempted on the four of the 132 windows with enough roughness, and gave a
+median $\beta$ of $-4.4$, which is not admissible.
 
-%=====================================================================
 \section{Discussion}\label{sec:conclusion}
 
-Table~\ref{tab:known} separates what was known from what is added here. The covariance matrix of residuals does not determine how those residuals move, and in one family the gap can be described exactly. In the modal
-family it is one-dimensional, and the roughness of dispersion measures the missing coordinate. A risk model that passes every
-contemporaneous check may still be wrong about how fast risk builds up and fades.
+A covariance matrix of residuals says nothing about how fast they move. In the modal family this gap has one dimension,
+$\beta$. One day cannot close it, and consecutive days close it at a price that Theorem~\ref{thm:days} states. A risk
+model can pass every contemporaneous check and still be wrong about how fast risk builds up and fades.
+Table~\ref{tab:assume} lists what the results assume, and Table~\ref{tab:known} separates what was known from what is
+added here.
 
-The empirical programme has not succeeded. The dimension cannot be read from a dense correlation graph, because the usual estimator returns 2. The modal
-model does not fit. And no forecasting gain is left once training targets are restricted to those already known.
-Three limits apply to the last statement. The samples hold today's survivors. Stocks are screened for coverage, and returns
-clipped at quantiles, over the full sample, a mild use of the future that both models share. And the intervals do not rule out
-a gain of several per cent.
+The empirical programme has not succeeded. The dimension estimate used here does not measure the dimension: on the
+correlation graphs built here it returns values near 2 for lattice data of dimension 1, 2 and 3 alike. The modal model does not fit. And no forecasting gain is left once training
+targets are restricted to those already known. Three limits apply to the last statement. The samples hold today's
+survivors. Stocks are screened for coverage, and returns clipped at quantiles, over the full sample, a mild use of the
+future that both models share. And the intervals do not rule out a gain of several per cent.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\caption{What the results assume, and what happens without it.}
+\label{tab:assume}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.28\columnwidth}>{\raggedright\arraybackslash}p{0.25\columnwidth}>{\raggedright\arraybackslash}p{0.41\columnwidth}@{}}\toprule
+Result & Assumes & Without it\\\midrule
+One day is blind (Theorem~\ref{thm:blind}(1),(3)) & Noise on the mode's clock; one $s$ & With jumps at a fixed rate, or two values of $s$, one day can separate.\\\addlinespace
+Two days separate (Theorem~\ref{thm:blind}(2)) & No self-loops & On a self-looped complete graph nothing separates.\\\addlinespace
+Evidence $nK$ (Theorem~\ref{thm:days}) & Gaussian noise; modes observed exactly, equally spaced & With jumps on the mode's clock the divergence can be infinite; added noise can only lower it.\\\addlinespace
+Roughness law (Theorem~\ref{thm:law}) & A limiting density near 0 & On one finite graph the exponent runs from $\tfrac12$ to 0 with the lag.\\\addlinespace
+Estimate near 2 (Proposition~\ref{prop:two}) & Bunched eigenvalues & On lattices the bounds are wide and say nothing.\\\bottomrule
+\end{tabular}
+\end{table}
 
 \begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
 \caption{Known results and what this paper adds to them.}
 \label{tab:known}
-\begin{tabular}{@{}p{0.47\columnwidth}p{0.49\columnwidth}@{}}\toprule
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\columnwidth}>{\raggedright\arraybackslash}p{0.49\columnwidth}@{}}\toprule
 Known & Here\\\midrule
-A stationary covariance does not fix the drift of a linear diffusion \citep{dettling2023}. & A graph family with one covariance and every $H$ in $(0,\tfrac12)$ (Theorem~\ref{thm:blind}).\\\addlinespace
-Sums of Ornstein--Uhlenbeck processes give power laws over ranges of lags \citep{barndorff2001,abijaber2019}. & Exponent and constant for dispersion on graphs (Theorem~\ref{thm:law}).\\\addlinespace
-The spectral dimension governs the decay of the heat trace \citep{alexander1982}. & The finite-graph estimate lies in $[2/\kappa,2\kappa]$ (Proposition~\ref{prop:two}).\\\addlinespace
-Overlapping training labels leak information \citep{lopezdeprado2018}. & An instance, measured, that removes an earlier claim (Section~\ref{sec:forecast}).\\\bottomrule
+A stationary covariance does not fix the drift of a linear diffusion \citep{dettling2023}; a process run on the clock of its rate keeps its law \citep{barndorffshephard2001}. & A family with one covariance: one day is uninformative (Theorem~\ref{thm:blind}).\\\addlinespace
+Likelihood theory for graph Ornstein--Uhlenbeck processes \citep{courgeau2022}; Stein's lemma \citep{cover2006}. & The divergence per change in closed form for $\lap^{\beta}$, and its ceiling over all spacings (Theorem~\ref{thm:days}).\\\addlinespace
+Sums of Ornstein--Uhlenbeck processes give power laws \citep{barndorff2001,abijaber2019}; interface growth \citep{krug1997}. & The exponent of dispersion on graphs for every $\theta$, and its constant for $0<\theta<\tfrac12$ (Theorem~\ref{thm:law}).\\\addlinespace
+The spectral dimension sets the decay of the heat trace \citep{alexander1982}. & The finite-graph slope lies in $[2/\kappa_\lambda,2\kappa_\lambda]$ and passes through 2 (Proposition~\ref{prop:two}).\\\addlinespace
+Overlapping training labels leak information \citep{lopezdeprado2018}. & A measured instance that removes an earlier claim (Section~\ref{sec:forecast}).\\\bottomrule
 \end{tabular}
 \end{table}
 
-Two directions seem worth trying. Lagged covariances carry the missing coordinate directly and need no estimate of dimension.
-And sparse graphs, or graphs known in advance such as supply links, avoid the bunching of
-eigenvalues behind Proposition~\ref{prop:two}.
+Two directions seem worth trying. Lagged covariances carry $\beta$ directly and need no estimate of dimension. And
+graphs known in advance, such as supply links, need not bunch their eigenvalues as these correlation graphs do, which is
+what Proposition~\ref{prop:two} turns into an estimate near 2.
 
 \section*{Data and code}
-Code, derived sector statistics and saved results are at \href{https://github.com/tanish88f/geometric-roughness}{github.com/tanish88f/geometric-roughness}
-and archived at \href{https://doi.org/10.6084/m9.figshare.35468995}{doi.org/10.6084/m9.figshare.35468995}. Prices come from Yahoo Finance and are not
-redistributed. The file \texttt{CHANGES.md} lists what differs from version 3.1.
+The repository \href{https://github.com/tanish88f/geometric-roughness}{github.com/tanish88f/geometric-roughness} holds
+the code, the derived sector statistics and the saved results; the DOI
+\href{https://doi.org/10.6084/m9.figshare.35468995}{10.6084/m9.figshare.35468995} is reserved for it. One command,
+\texttt{python reproduce.py}, recomputes the theory, the simulations and the forecasts and compares them with this paper.
+The test of the modes needs prices and two slow studies run only with \texttt{--slow}; for these it checks saved output. Prices come from Yahoo
+Finance and are not redistributed. The repository has scripts that download them and rebuild the statistics of the second
+and third samples. The main sample is included as derived statistics only.
+The folder \texttt{lean} formalizes in Lean~4 with Mathlib: parts (1) and (2) of Theorem~\ref{thm:blind} for
+independent normal modes with the stationary variances \eqref{eq:acf}, given the trace identity; \eqref{eq:lag}; the variance of the increment of one
+squared mode used in Lemma~\ref{lem:sum}; the divergence $\kappa$ of one mode and one change, its sign, when it
+vanishes, how it falls with the spacing and its ceiling (part (5) of Theorem~\ref{thm:days}); the bounds of Lemma~\ref{lem:cross} and their attainment; the exponent along the family in
+Corollary~\ref{cor:family}; the integral behind \eqref{eq:const}; and the bounds and the value 2 in
+Proposition~\ref{prop:two}. It does not formalize the Ornstein--Uhlenbeck processes, sums over modes and days, the limits
+over large graphs, parts (2) to (4) of Theorem~\ref{thm:days}, the bound on $I(\beta)$ or the attainment statements of
+Proposition~\ref{prop:two}.
+The file \texttt{CHANGES.md} lists what
+differs between versions.
 
 \section*{Use of AI tools}
-The author used AI tools under their direction in conducting the research and preparing this manuscript. The author takes responsibility for the work and its
-conclusions.
+The author used AI tools under their direction in conducting the research and preparing this manuscript. The author
+takes responsibility for the work and its conclusions.
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
 
 \appendix
 \section{Proof of the roughness law}\label{app:law}
-Write $a=\tfrac12d_s+4\gamma-2\beta$, so that $a=-2\beta\theta$. By Lemma~\ref{lem:sum}, $v_k^2=\tfrac14\sigma^4\lambda_k^{4\gamma-2\beta}$
-and Assumption~\ref{ass:dos},
+Write $a=\tfrac12d_s+4\gamma-2\beta$, so that $a=-2\beta\theta$. By Lemma~\ref{lem:sum},
+$v_k^2=\tfrac14\sigma^4\lambda_k^{4\gamma-2\beta}$ and Assumption~\ref{ass:dos},
 \begin{equation}\label{eq:V}
 V(\tau)=\sigma^4\int_0^\Lambda\lambda^{a-1}\,\ell(\lambda)\,\big(1-e^{-2\lambda^{\beta}\tau}\big)\,d\lambda
 \end{equation}
-whenever the integral is finite. Near zero the integrand is of order $\tau\lambda^{a+\beta-1}\ell(\lambda)$, so it is finite if $a+\beta>0$, that is
-$\theta<\tfrac12$.
+whenever the integral is finite. Near zero the integrand is of order $\tau\lambda^{a+\beta-1}\ell(\lambda)$.
 
-\emph{Case 1.} Let $0<\theta<\tfrac12$. With $u=2\lambda^{\beta}\tau$, $\lambda^{a-1}d\lambda=\beta^{-1}(2\tau)^{-a/\beta}u^{a/\beta-1}du$, and $-a/\beta=2\theta$, so
+\emph{Case $0<\theta<\tfrac12$.} With $u=2\lambda^{\beta}\tau$ and $-a/\beta=2\theta$,
 \begin{equation*}
-V(\tau)=\frac{\sigma^4}{\beta}(2\tau)^{2\theta}\int_0^{2\Lambda^\beta\tau}\!\!u^{-2\theta-1}(1-e^{-u})\,\ell\big((u/2\tau)^{1/\beta}\big)\,du.
+V(\tau)=\frac{\sigma^4}{\beta}(2\tau)^{2\theta}\int_0^{2\Lambda^\beta\tau}\!\!u^{-2\theta-1}(1-e^{-u})\,
+\ell\big((u/2\tau)^{1/\beta}\big)\,du.
 \end{equation*}
 Divide by $\ell(\tau^{-1/\beta})$. For fixed $u$ the ratio of the two values of $\ell$ tends to 1. By Potter's bounds
-\citep{bgt1987} it is at most $K\max(u^{\epsilon},u^{-\epsilon})$ for $\lambda\le\delta$, and $\epsilon$ can be taken small enough that the integrand is dominated by an integrable function,
-since $u^{-2\theta-1}(1-e^{-u})$ is of order $u^{-2\theta}$ at zero and $u^{-2\theta-1}$ at infinity. The part with $\lambda>\delta$ is bounded in \eqref{eq:V}, and $\tau^{2\theta}\ell(\tau^{-1/\beta})\to\infty$.
-Dominated convergence and
+\citep{bgt1987} it is at most $M\max(u^{\epsilon},u^{-\epsilon})$ for $\lambda\le\delta$, and $\epsilon$ can be taken so
+small that the integrand is dominated by an integrable function, since $u^{-2\theta-1}(1-e^{-u})$ is of order
+$u^{-2\theta}$ at zero and $u^{-2\theta-1}$ at infinity. The part with $\lambda>\delta$ is bounded in \eqref{eq:V}, and
+$\tau^{2\theta}\ell(\tau^{-1/\beta})\to\infty$. Dominated convergence and
 \begin{equation*}
 \int_0^\infty u^{-2\theta-1}(1-e^{-u})\,du=\frac{\Gamma(1-2\theta)}{2\theta}
 \end{equation*}
-give \eqref{eq:const}.
+give \eqref{eq:const}, and the ratio $V(c\tau)/V(\tau)$ tends to $c^{2\theta}$.
 
-\emph{Case 2.} If $\theta<0$ then $a>0$, $\lambda^{a-1}\ell(\lambda)$ is integrable, and $V(\tau)$ increases to
-$\sigma^4\int_0^\Lambda\lambda^{a-1}\ell(\lambda)\,d\lambda$.
+\emph{Case $\theta<0$.} Then $a>0$ and $V(\tau)$ increases to the finite limit
+$\sigma^4\int_0^\Lambda\lambda^{a-1}\ell(\lambda)\,d\lambda$, so the ratio tends to 1.
 
-\emph{Case 3.} If $\theta>\tfrac12$ then $a+\beta<0$ and the integral diverges at zero. For fixed $\tau$ and $\delta$, the eigenvalues above $\delta$ contribute a bounded amount to $N\Var(\Delta_\tau D)$, and
-the total is unbounded by Fatou's lemma. The sum is therefore dominated by $\lambda_k\le\delta$, where $1-e^{-x}=x(1+O(x))$ with $x=2\lambda_k^\beta\tau\le2\delta^\beta\tau$. The ratio in the theorem is
-$c\,(1+O(\delta^\beta))$ in the limit, and $\delta$ is arbitrary. \qed
+\emph{Case $\theta=0$.} Then $a=0$, $V(\tau)$ is finite, and $u=2\lambda^{\beta}\tau$ gives
+$V'(\tau)=\sigma^4(\beta\tau)^{-1}\int_0^{2\Lambda^\beta\tau}\ell\big((u/2\tau)^{1/\beta}\big)e^{-u}du$. Since $\ell\to\ell_0$,
+$V(\tau)\sim(\sigma^4\ell_0/\beta)\log\tau$, and the ratio tends to 1.
 
-As a check of \eqref{eq:const}, the exact sum for a ring of $10^6$ nodes at $\tau=10^4$ is $0.997$ times the formula for $(\beta,\gamma)=(1.4,0.3)$ and $1.000$ times for $(1,0.25)$.
-
-\begin{figure}[t]\centering
-\includegraphics[width=\columnwidth]{figs/calibration.pdf}
-\caption{The consistency statistic when the model is true, in eight simulated designs (graph, nodes, $H$). (a) Its distribution: 2.5th to 97.5th percentile
-(line), middle half (bar) and median (point); the grey band is where a standard normal puts 95\%. (b) Rejection rates at a nominal 5\% level (dashed), against the
-normal reference and against critical values simulated from the same design.}
-\label{fig:calibration}
-\end{figure}
-
-\section{Which residual to use}\label{app:resid}
-The theory takes the residual as given. When returns $y=Bf+\varepsilon$ have known loadings $B$ and an unknown factor return $f$, there is a best way to remove the factors. It is
-classical \citep{aitken1935}, and I state it because the least-squares residual is more common in practice.
-
-\begin{proposition}\label{prop:resid}
-Let $\Cov(\varepsilon)=\Sigma\succ0$, let $B$ have full column rank and let
-$Q=I-B(B^\top\Sigma^{-1}B)^{-1}B^\top\Sigma^{-1}$. Among linear residuals $Ry$ that do not depend on $f$, that is $RB=0$, $Qy$ is the best predictor of $\varepsilon$:
-\begin{equation*}
-\Cov(Ry-\varepsilon)=\Cov(Qy-\varepsilon)+(R-Q)\Sigma(R-Q)^\top .
-\end{equation*}
-The least-squares residual agrees with $Qy$ exactly when $\Sigma\col(B)=\col(B)$.
-\end{proposition}
-\begin{proof}
-$Ry-\varepsilon=(R-I)\varepsilon$ and $R-I=(R-Q)-P$ with $P=I-Q$. Now $P\Sigma=\Sigma P^\top$ and $(R-Q)P=0$, because both $R$ and $Q$ vanish on $\col(B)$. The cross term is
-$(R-Q)\Sigma P^\top=(R-Q)P\Sigma=0$. The last statement is Kruskal's condition \citep{kruskal1968}.
-\end{proof}
-
-\section{Size of the consistency statistic}\label{app:size}
-Earlier versions divided the difference between measured and predicted roughness by a block-bootstrap standard error \citep{kunsch1989} and compared it with a normal distribution. That test rejects far
-too often. On eight simulated designs in which the model is true, a nominal 5\% test rejects 22\% to 88\% of the time (Fig.~\ref{fig:calibration}). Critical values taken from simulations of the same
-design bring this to between 0\% and 18\%. The critical values come from 50 simulated panels per design and the rates from 50 others. In a second experiment on 37 systems, 95\% intervals for the roughness exponent itself cover the truth 38\% of the time.
-
-The statistic is biased because both estimates are, and the direction of the bias depends on a dimension that cannot be measured from the returns. I do not recommend it as a test.
+\emph{Case $\theta\ge\tfrac12$.} Then $a+\beta\le0$ and the integral \eqref{eq:V} diverges at zero. For fixed $\tau$, $c$
+and $\delta$, the eigenvalues above $\delta$ contribute a bounded amount to $N\Var(\Delta_\tau D)$, while the total is
+unbounded by Fatou's lemma. So the sums are dominated by $\lambda_k\le\delta$, where $1-e^{-x}=x(1+O(x))$ with
+$x\le2\delta^\beta\max(1,c)\,\tau$. The ratio in the theorem is therefore $c\,(1+O(\delta^\beta))$ in the limit, and
+$\delta$ is arbitrary. \qed
 
 \end{document}

@@ -1,8 +1,8 @@
 """Download daily prices of European large companies for the third sample.
 
-The list is in data/sector_map_europe.csv. It holds companies that are large today, so it carries survivorship
-bias. Prices are in local currency, 2010 to 2025. Writes europe/returns_log.csv and europe/sector_map.csv, which
-stay out of the repository.
+The script tries the names in UNIVERSE below. The 120 that had data are listed in data/sector_map_europe.csv. They
+are companies that are large today, so the sample carries survivorship bias. Prices are in local currency, 2010 to
+2025. Writes europe/returns_log.csv and europe/sector_map.csv, which stay out of the repository.
 """
 import os, sys, time
 import numpy as np, pandas as pd

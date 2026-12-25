@@ -15,3 +15,7 @@ dist/
 *.egg-info/
 # Yahoo Finance prices and returns are not redistributed
 returns_log*.csv
+replication/sector_map.csv
+replication/europe/
+# Lean build outputs
+lean/.lake/

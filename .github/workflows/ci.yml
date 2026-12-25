@@ -3,7 +3,7 @@ on:
   push:
   pull_request:
 jobs:
-  checks:
+  python:
     strategy:
       matrix:
         os: [ubuntu-latest, windows-latest]
@@ -14,5 +14,13 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements.txt
+      - run: python reproduce.py
       - run: python -m pytest -q
-      - run: python plots.py
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          use-mathlib-cache: true
